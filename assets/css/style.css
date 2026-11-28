@@ -422,3 +422,5 @@ a.work-art { text-decoration: none; }
 }
 @media (max-width: 1080px) { .tl-grid, .cards-3 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .tl-grid, .cards-3 { grid-template-columns: 1fr; } }
+.work-img-white { background: #fff; }
+.work-img-white img { object-fit: contain; }
