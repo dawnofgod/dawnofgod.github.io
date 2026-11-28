@@ -456,3 +456,7 @@ a.work-art { text-decoration: none; }
   .foot-bottom-in { justify-content: center; text-align: center; }
   .wa-float { bottom: 18px; right: 16px; }
 }
+.tl-logo { display: flex; align-items: center; justify-content: center; height: 140px; margin: -28px -24px 22px; border-radius: var(--r) var(--r) 0 0; border-bottom: 1px solid var(--line); padding: 22px 28px; }
+.tl-logo picture { display: contents; }
+.tl-logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transition: transform .3s; }
+.tl-card:hover .tl-logo img { transform: scale(1.06); }
