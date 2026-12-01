@@ -608,3 +608,19 @@ a.work-art { text-decoration: none; }
 @media (max-width: 900px) { .wa-float { display: none !important; } }
 /* keep the typing caret blinking even with reduced motion */
 @media (prefers-reduced-motion: reduce) { .caret { animation: blink 1s steps(1) infinite !important; } }
+
+/* Phone: card grids become swipe sliders (less scrolling) */
+.swipe-hint { display: none; }
+@media (max-width: 600px) {
+  .cards, .cards-3, .work-grid, .tl-grid, .steps {
+    display: flex !important; flex-wrap: nowrap; gap: 14px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    margin: 0 -18px; padding: 4px 18px 14px; scroll-padding-inline: 18px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .cards::-webkit-scrollbar, .cards-3::-webkit-scrollbar, .work-grid::-webkit-scrollbar, .tl-grid::-webkit-scrollbar, .steps::-webkit-scrollbar { display: none; }
+  .card, .work, .tl-card, .steps li { flex: 0 0 84%; max-width: none !important; width: auto; scroll-snap-align: start; }
+  .work.hide { display: none; }
+  .swipe-hint { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 13px; font-weight: 600; color: var(--y); margin: 0 0 8px; }
+  .swipe-hint .ic { width: 14px; height: 14px; }
+}

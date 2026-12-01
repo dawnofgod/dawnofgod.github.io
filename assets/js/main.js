@@ -128,6 +128,14 @@
   }
   if (el) setTimeout(tick, 1800);
 
+
+  /* Phone: "Swipe" hint above each slider */
+  $$('.cards, .work-grid, .tl-grid, .steps').forEach(function (g) {
+    var h = document.createElement('p'); h.className = 'swipe-hint'; h.setAttribute('aria-hidden', 'true');
+    h.innerHTML = 'Swipe <svg class="ic"><use href="#i-arrow"/></svg>';
+    g.parentNode.insertBefore(h, g);
+  });
+
   /* Reveal on scroll + skill bars */
   var reveals = $$('.reveal');
   if ('IntersectionObserver' in window) {
