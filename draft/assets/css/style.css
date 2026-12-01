@@ -593,3 +593,12 @@ a.work-art { text-decoration: none; }
   .work h3 { font-size: 18px; }
   .work p, .tl-card p { font-size: 14px; }
 }
+
+/* Phone footer: logo stays left, everything else centred */
+@media (max-width: 900px) {
+  .fm-top { align-items: stretch; }
+  .footer-mini .foot-logo { align-self: flex-start; }
+  .fm-links { justify-content: center; text-align: center; }
+  .fm-follow { justify-content: center; flex-wrap: wrap; }
+  .fm-bottom { align-items: center; text-align: center; }
+}
