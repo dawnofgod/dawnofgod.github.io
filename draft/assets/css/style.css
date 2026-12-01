@@ -603,3 +603,5 @@ a.work-art { text-decoration: none; }
   .fm-bottom { align-items: center; text-align: center; }
 }
 @media (max-width: 900px) { .footer-mini nav.fm-links { justify-content: center; } }
+.tl-card .link { overflow-wrap: anywhere; max-width: 100%; flex-wrap: wrap; }
+@media (max-width: 600px) { .tl-card .link { font-size: 15px; } .tl-card h3 { font-size: 18px; } }
