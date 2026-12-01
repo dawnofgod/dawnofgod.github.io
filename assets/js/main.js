@@ -126,14 +126,7 @@
     if (ci > 0) { ci--; return setTimeout(tick, 45); }
     del = false; ri = (ri + 1) % roles.length; setTimeout(tick, 250);
   }
-  if (el) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // reduced motion: swap the whole word instead of typing it
-      setInterval(function () { ri = (ri + 1) % roles.length; el.textContent = roles[ri]; }, 2200);
-    } else {
-      setTimeout(tick, 1800);
-    }
-  }
+  if (el) setTimeout(tick, 1800);
 
   /* Reveal on scroll + skill bars */
   var reveals = $$('.reveal');

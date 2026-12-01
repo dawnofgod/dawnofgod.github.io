@@ -606,3 +606,5 @@ a.work-art { text-decoration: none; }
 /* WhatsApp: popup on phones, original round button on desktop */
 @media (min-width: 901px) { .wa-widget { display: none !important; } }
 @media (max-width: 900px) { .wa-float { display: none !important; } }
+/* keep the typing caret blinking even with reduced motion */
+@media (prefers-reduced-motion: reduce) { .caret { animation: blink 1s steps(1) infinite !important; } }
