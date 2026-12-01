@@ -560,3 +560,16 @@ a.work-art { text-decoration: none; }
 /* full footer on desktop, compact footer on phones */
 .footer-mini { display: none; }
 @media (max-width: 900px) { .footer-full { display: none; } .footer-mini { display: block; } }
+
+/* Phone: footer follow row + plain contact list */
+.fm-follow { display: flex; align-items: center; gap: 10px; }
+.fm-follow > span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--y); white-space: nowrap; }
+.fm-follow > span .ic { width: 14px; height: 14px; }
+.footer-mini .socials a { width: 28px; height: 28px; border-radius: 8px; }
+.footer-mini .socials .ic { width: 13px; height: 13px; }
+@media (max-width: 900px) {
+  .fm-follow { align-self: stretch; justify-content: flex-end; }
+  .contact-list .ic { display: none; }
+  .contact-list { gap: 10px; }
+  .contact-list li { font-size: 15px; }
+}
