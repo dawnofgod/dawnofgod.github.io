@@ -1,0 +1,214 @@
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  root.classList.add('js');
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  /* Year */
+  var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
+
+  /* Sticky nav state */
+  var nav = $('.nav');
+  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 20); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* Mobile menu */
+  var burger = $('#burger'), menu = $('#menu');
+  function closeMenu() { menu.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }
+  burger.addEventListener('click', function () {
+    var open = menu.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  $$('#menu a').forEach(function (a) { a.addEventListener('click', closeMenu); });
+
+  /* Active link while scrolling */
+  var links = $$('#menu a[href^="#"]');
+  var sections = links.map(function (a) { return $(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); });
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  /* Dark / light mode (variation from the original site) */
+  var themeBtn = $('#themeToggle');
+  function setThemeIcon() {
+    themeBtn.querySelector('use').setAttribute('href', root.classList.contains('light') ? '#i-moon' : '#i-sun');
+  }
+  themeBtn.addEventListener('click', function () {
+    root.classList.toggle('light');
+    store('ap-theme', root.classList.contains('light') ? 'light' : 'dark');
+    setThemeIcon();
+  });
+  setThemeIcon();
+
+  /* Yellow accent switcher (5 shades from the original site) */
+  var sw = $('#switcher'), swToggle = $('#switcherToggle');
+  swToggle.addEventListener('click', function () {
+    var open = sw.classList.toggle('open');
+    swToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  window.addEventListener('scroll', function () { sw.classList.remove('open'); }, { passive: true });
+  var saved = read('ap-accent');
+  $$('.swatches button').forEach(function (b) {
+    if (saved) b.classList.toggle('active', b.dataset.color === saved);
+    b.addEventListener('click', function () {
+      root.style.setProperty('--y', b.dataset.color);
+      store('ap-accent', b.dataset.color);
+      $$('.swatches button').forEach(function (x) { x.classList.toggle('active', x === b); });
+    });
+  });
+
+  /* WhatsApp chat widget (same style as Padma Hostel site) */
+  (function () {
+    var NUMBER = '9779761119707';
+    var MSGS = [
+      ['🎯', 'Get a free audit', 'Hi Arun! I would like a free digital marketing audit for my business.'],
+      ['📈', 'Facebook & Instagram ads', 'Hi Arun! I want to run Facebook & Instagram ads for my business.'],
+      ['🔍', 'SEO / rank on Google', 'Hi Arun! I want my business to rank higher on Google.'],
+      ['🌐', 'Website design', 'Hi Arun! I need a website for my business.'],
+      ['🎬', 'Reels & video editing', 'Hi Arun! I need reels / video editing for my brand.'],
+      ['💬', 'Something else', 'Hi Arun! ']
+    ];
+    var root = document.createElement('div');
+    root.className = 'wa-widget';
+    root.innerHTML =
+      '<div class="wa-box" id="waBox" role="dialog" aria-label="Chat with Arun on WhatsApp" hidden>' +
+        '<div class="wa-head">' +
+          '<img class="wa-avatar" src="/draft/assets/img/logo-96.png" alt="" width="40" height="40">' +
+          '<span><strong>Arun Poudel</strong><small>Usually replies within an hour</small></span>' +
+          '<button type="button" class="wa-x" aria-label="Close">&times;</button>' +
+        '</div>' +
+        '<div class="wa-body">' +
+          '<p class="wa-bubble">Namaste! 🙏 How can I help your business grow? Pick a topic and it opens in WhatsApp.</p>' +
+          '<div class="wa-options"></div>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="wa-fab" aria-label="Chat on WhatsApp" aria-expanded="false" aria-controls="waBox">' +
+        '<svg class="ic"><use href="#i-wa"/></svg><span class="wa-fab-label">Chat with me</span>' +
+      '</button>';
+    document.body.appendChild(root);
+    var box = root.querySelector('.wa-box'), fab = root.querySelector('.wa-fab'), opts = root.querySelector('.wa-options');
+    MSGS.forEach(function (m) {
+      var a = document.createElement('a');
+      a.className = 'wa-opt'; a.target = '_blank'; a.rel = 'noopener';
+      a.href = 'https://wa.me/' + NUMBER + '?text=' + encodeURIComponent(m[2]);
+      a.innerHTML = '<span class="wa-emo">' + m[0] + '</span><span></span>';
+      a.lastChild.textContent = m[1];
+      opts.appendChild(a);
+    });
+    function open() { box.hidden = false; requestAnimationFrame(function () { box.classList.add('open'); }); fab.setAttribute('aria-expanded', 'true'); }
+    function close() { box.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); setTimeout(function () { if (!box.classList.contains('open')) box.hidden = true; }, 200); }
+    fab.addEventListener('click', function () { box.classList.contains('open') ? close() : open(); });
+    root.querySelector('.wa-x').addEventListener('click', close);
+    opts.addEventListener('click', function (e) { if (e.target.closest('.wa-opt')) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.addEventListener('click', function (e) { if (box.classList.contains('open') && !root.contains(e.target)) close(); });
+  })();
+
+  /* Typing roles (variation from the original site) */
+  var el = $('#typing');
+  var roles = ['Digital Marketer', 'SEO Specialist', 'Meta Ads Expert', 'Video Editor', 'Graphic Designer', 'Website Designer'];
+  var ri = 0, ci = roles[0].length, del = true;
+  function tick() {
+    var r = roles[ri];
+    el.textContent = r.slice(0, ci);
+    if (!del && ci < r.length) { ci++; return setTimeout(tick, 85); }
+    if (!del) { del = true; return setTimeout(tick, 1500); }
+    if (ci > 0) { ci--; return setTimeout(tick, 45); }
+    del = false; ri = (ri + 1) % roles.length; setTimeout(tick, 250);
+  }
+  if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(tick, 1800);
+
+  /* Reveal on scroll + skill bars */
+  var reveals = $$('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(function (r) { io.observe(r); });
+  } else { reveals.forEach(function (r) { r.classList.add('in'); }); }
+
+  /* Portfolio filter */
+  $$('.filter').forEach(function (f) {
+    f.addEventListener('click', function () {
+      $$('.filter').forEach(function (x) { x.classList.toggle('active', x === f); });
+      var cat = f.dataset.filter;
+      $$('.work').forEach(function (w) {
+        var show = cat === 'all' || w.dataset.cat.split(' ').indexOf(cat) > -1;
+        w.classList.toggle('hide', !show);
+        if (show) w.classList.add('in');
+      });
+    });
+  });
+
+  /* Reviews carousel (variation from the original site) */
+  var track = $('#reviewTrack'), dotsWrap = $('#reviewDots');
+  if (track) {
+    var cards = $$('.review', track), idx = 0, timer;
+    function perView() { return window.innerWidth <= 600 ? 1 : window.innerWidth <= 1080 ? 2 : 3; }
+    function pages() { return Math.max(1, cards.length - perView() + 1); }
+    function buildDots() {
+      dotsWrap.innerHTML = '';
+      for (var i = 0; i < pages(); i++) {
+        (function (n) {
+          var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Show review ' + (n + 1));
+          d.addEventListener('click', function () { go(n); restart(); });
+          dotsWrap.appendChild(d);
+        })(i);
+      }
+    }
+    function go(n) {
+      idx = (n + pages()) % pages();
+      track.style.transform = 'translateX(-' + (idx * 100 / perView()) + '%)';
+      $$('button', dotsWrap).forEach(function (d, i) { d.classList.toggle('active', i === idx); });
+    }
+    function restart() { clearInterval(timer); timer = setInterval(function () { go(idx + 1); }, 5000); }
+    $('.car-btn.prev').addEventListener('click', function () { go(idx - 1); restart(); });
+    $('.car-btn.next').addEventListener('click', function () { go(idx + 1); restart(); });
+    track.addEventListener('mouseenter', function () { clearInterval(timer); });
+    track.addEventListener('mouseleave', restart);
+    var sx = null;
+    track.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener('touchend', function (e) {
+      if (sx === null) return; var dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 40) { go(idx + (dx < 0 ? 1 : -1)); restart(); } sx = null;
+    });
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { buildDots(); go(Math.min(idx, pages() - 1)); }, 150); });
+    buildDots(); go(0); restart();
+  }
+
+  /* Toast */
+  var toast = $('#toast'), tt;
+  function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('show'); }, 4000); }
+
+  /* Contact form -> WhatsApp (variation from the original site) */
+  var form = $('#contactForm');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ok = true;
+      $$('[required]', form).forEach(function (f) { var bad = !f.value.trim(); f.classList.toggle('invalid', bad); if (bad) ok = false; });
+      if (!ok) { showToast('Please fill in the required fields.'); return; }
+      var d = new FormData(form);
+      var msg = '*New enquiry from arunpoudel10.com.np*\n\n' +
+        '*Name:* ' + d.get('name') + '\n' +
+        '*Contact:* ' + d.get('contact') + '\n' +
+        '*Business:* ' + (d.get('company') || '-') + '\n' +
+        '*Service:* ' + (d.get('service') || '-') + '\n' +
+        '*Budget:* ' + (d.get('budget') || '-') + '\n\n' +
+        '*Details:*\n' + d.get('message');
+      window.open('https://wa.me/9779761119707?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      showToast("Opening WhatsApp… I'll reply within 24 hours.");
+      form.reset();
+    });
+  }
+})();

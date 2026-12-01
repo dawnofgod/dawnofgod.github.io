@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.arunpoudel10.com.np/sitemap.xml
+Disallow: /draft/
