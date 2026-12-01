@@ -8,7 +8,7 @@
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   /* Year */
-  var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
+  $$('#year, .year').forEach(function (y) { y.textContent = new Date().getFullYear(); });
 
   /* Sticky nav state */
   var nav = $('.nav');
