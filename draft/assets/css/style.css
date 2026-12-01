@@ -602,3 +602,4 @@ a.work-art { text-decoration: none; }
   .fm-follow { justify-content: center; flex-wrap: wrap; }
   .fm-bottom { align-items: center; text-align: center; }
 }
+@media (max-width: 900px) { .footer-mini nav.fm-links { justify-content: center; } }
