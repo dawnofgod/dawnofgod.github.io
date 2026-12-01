@@ -557,4 +557,6 @@ a.work-art { text-decoration: none; }
   .fm-links a { font-size: 13px; }
   .fm-bottom { flex-direction: column; padding-bottom: 84px; }
 }
-@media (min-width: 901px) { .fm-bottom { padding-right: 200px; } }
+/* full footer on desktop, compact footer on phones */
+.footer-mini { display: none; }
+@media (max-width: 900px) { .footer-full { display: none; } .footer-mini { display: block; } }
