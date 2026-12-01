@@ -460,3 +460,77 @@ a.work-art { text-decoration: none; }
 .tl-logo picture { display: contents; }
 .tl-logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transition: transform .3s; }
 .tl-card:hover .tl-logo img { transform: scale(1.06); }
+
+
+/* =========================================================
+   PHONE-ONLY SIMPLIFICATION (desktop keeps the full design)
+   ========================================================= */
+@media (max-width: 900px) {
+  .hero-grid-bg, .hero::after, .page-hero::after, .hero-photo::before, .badge,
+  .marquee, .switcher, .card-num, .skills, .contact::before, .cta-band::before,
+  .work-art::before, #process, .about-tag, .tools-label, .about-copy .chips, .ticks { display: none !important; }
+  .hero { padding: 100px 0 56px; }
+  .hero-photo { width: min(240px, 66vw); justify-self: start; order: -1; }
+  .photo-frame { border-radius: 24px; aspect-ratio: 4/5; box-shadow: none; }
+  .hero-in { gap: 36px; }
+  .eyebrow { background: none; border: 0; padding: 0; color: var(--y); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .hero h1 { font-size: 44px; margin: 12px 0 10px; }
+  .h1-small { font-size: 16px; }
+  .lead { font-size: 16px; }
+  .hero-ctas { margin: 24px 0 32px; }
+  .hero-ctas .btn { flex: 1; justify-content: center; padding: 14px 12px; }
+  .stats { gap: 16px; justify-content: space-between; padding-top: 22px; border-top: 1px solid var(--line); }
+  .stats li { flex: 1; }
+  .stats strong { font-size: 32px; }
+  .section { padding: 60px 0; }
+  .section h2 { font-size: 34px; }
+  .sec-head { margin-bottom: 30px; }
+  .sec-head p:not(.kicker) { font-size: 15px; }
+  #home ~ #services .card:nth-child(n+5) { display: none; }
+  .card { padding: 22px 20px; }
+  .card .ic-lg { width: 28px; height: 28px; margin-bottom: 12px; }
+  .card p { font-size: 14px; }
+  .info-grid { margin: 20px 0 0; }
+  .contact { background: var(--bg); color: var(--text); }
+  .contact h2 { color: var(--text); }
+  .kicker-dark { color: var(--y) !important; }
+  .contact-side > p { color: var(--muted); }
+  .contact-list .ic { background: var(--y); color: #0b0b0b; }
+  .form { border: 1px solid var(--line); background: #121212; box-shadow: none; }
+  .cta-band { background: #121212; color: var(--text); padding: 44px 0; }
+  .cta-band p { color: var(--muted); }
+  .cta-band .btn-dark { background: var(--y); color: #0b0b0b; }
+  .cta-band .btn-line { border-color: var(--line); color: var(--text); }
+  .page-hero { padding: 100px 0 40px; }
+  .page-hero h1 { font-size: 40px; }
+  .page-hero p { font-size: 15px; }
+  .intl { padding: 22px; }
+  .review blockquote { min-height: 0; }
+  .teaser-photo { display: none; }
+  .hero-ctas .btn { font-size: 14px; white-space: nowrap; }
+  .hero-ctas { gap: 10px; }
+}
+
+/* WhatsApp chat widget */
+.wa-widget { position: fixed; right: 20px; bottom: 20px; z-index: 70; }
+.wa-fab { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px 0 16px; border: 0; border-radius: 999px; background: #25D366; color: #fff; font: 600 15px var(--body); cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.4); transition: transform .2s; }
+.wa-fab .ic { width: 28px; height: 28px; }
+.wa-fab:hover { transform: translateY(-3px); }
+.wa-box { position: absolute; right: 0; bottom: 72px; width: min(330px, calc(100vw - 32px)); background: #121212; border: 1px solid #2a2a2a; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,.5); opacity: 0; transform: translateY(12px) scale(.97); transform-origin: bottom right; transition: opacity .2s, transform .2s; }
+.wa-box.open { opacity: 1; transform: none; }
+.wa-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #0b0b0b; border-bottom: 2px solid var(--y); color: #f5f5f0; }
+.wa-avatar { width: 40px; height: 40px; border-radius: 50%; }
+.wa-head strong { display: block; font-size: 15px; }
+.wa-head small { display: block; font-size: 12px; color: #25D366; }
+.wa-x { margin-left: auto; background: none; border: 0; color: #f5f5f0; font-size: 26px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.wa-body { padding: 14px; }
+.wa-bubble { background: #1d1d1d; color: #f5f5f0; border-radius: 0 12px 12px 12px; padding: 10px 12px; margin: 0 0 12px; font-size: 14px; max-width: 92%; }
+.wa-options { display: grid; gap: 8px; }
+.wa-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #2a2a2a; background: #161616; color: #f5f5f0; text-decoration: none; font-size: 14px; font-weight: 500; transition: border-color .15s, background .15s; }
+.wa-opt:hover { border-color: var(--y); background: #1b1b1b; }
+.wa-emo { width: 22px; text-align: center; }
+@media (max-width: 600px) {
+  .wa-widget { right: 14px; bottom: 14px; }
+  .wa-fab { width: 56px; padding: 0; justify-content: center; }
+  .wa-fab-label { display: none; }
+}

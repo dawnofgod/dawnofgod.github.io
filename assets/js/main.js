@@ -67,6 +67,53 @@
     });
   });
 
+  /* WhatsApp chat widget (same style as Padma Hostel site) */
+  (function () {
+    var NUMBER = '9779761119707';
+    var MSGS = [
+      ['🎯', 'Get a free audit', 'Hi Arun! I would like a free digital marketing audit for my business.'],
+      ['📈', 'Facebook & Instagram ads', 'Hi Arun! I want to run Facebook & Instagram ads for my business.'],
+      ['🔍', 'SEO / rank on Google', 'Hi Arun! I want my business to rank higher on Google.'],
+      ['🌐', 'Website design', 'Hi Arun! I need a website for my business.'],
+      ['🎬', 'Reels & video editing', 'Hi Arun! I need reels / video editing for my brand.'],
+      ['💬', 'Something else', 'Hi Arun! ']
+    ];
+    var root = document.createElement('div');
+    root.className = 'wa-widget';
+    root.innerHTML =
+      '<div class="wa-box" id="waBox" role="dialog" aria-label="Chat with Arun on WhatsApp" hidden>' +
+        '<div class="wa-head">' +
+          '<img class="wa-avatar" src="/assets/img/logo-96.png" alt="" width="40" height="40">' +
+          '<span><strong>Arun Poudel</strong><small>Usually replies within an hour</small></span>' +
+          '<button type="button" class="wa-x" aria-label="Close">&times;</button>' +
+        '</div>' +
+        '<div class="wa-body">' +
+          '<p class="wa-bubble">Namaste! 🙏 How can I help your business grow? Pick a topic and it opens in WhatsApp.</p>' +
+          '<div class="wa-options"></div>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="wa-fab" aria-label="Chat on WhatsApp" aria-expanded="false" aria-controls="waBox">' +
+        '<svg class="ic"><use href="#i-wa"/></svg><span class="wa-fab-label">Chat with me</span>' +
+      '</button>';
+    document.body.appendChild(root);
+    var box = root.querySelector('.wa-box'), fab = root.querySelector('.wa-fab'), opts = root.querySelector('.wa-options');
+    MSGS.forEach(function (m) {
+      var a = document.createElement('a');
+      a.className = 'wa-opt'; a.target = '_blank'; a.rel = 'noopener';
+      a.href = 'https://wa.me/' + NUMBER + '?text=' + encodeURIComponent(m[2]);
+      a.innerHTML = '<span class="wa-emo">' + m[0] + '</span><span></span>';
+      a.lastChild.textContent = m[1];
+      opts.appendChild(a);
+    });
+    function open() { box.hidden = false; requestAnimationFrame(function () { box.classList.add('open'); }); fab.setAttribute('aria-expanded', 'true'); }
+    function close() { box.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); setTimeout(function () { if (!box.classList.contains('open')) box.hidden = true; }, 200); }
+    fab.addEventListener('click', function () { box.classList.contains('open') ? close() : open(); });
+    root.querySelector('.wa-x').addEventListener('click', close);
+    opts.addEventListener('click', function (e) { if (e.target.closest('.wa-opt')) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.addEventListener('click', function (e) { if (box.classList.contains('open') && !root.contains(e.target)) close(); });
+  })();
+
   /* Typing roles (variation from the original site) */
   var el = $('#typing');
   var roles = ['Digital Marketer', 'SEO Specialist', 'Meta Ads Expert', 'Video Editor', 'Graphic Designer', 'Website Designer'];
