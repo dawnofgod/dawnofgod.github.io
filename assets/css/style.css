@@ -574,13 +574,10 @@ a.work-art { text-decoration: none; }
   .contact-list li { font-size: 15px; }
 }
 
-/* Nav: "Contact Me" as plain highlighted text, no yellow box */
-.menu-cta { margin-left: 0; }
-.menu-cta .btn, .menu-cta .btn.btn-y { background: none !important; box-shadow: none !important; border: 0; padding: 8px 9px; border-radius: 8px; color: var(--y) !important; font-weight: 600; font-size: 15px; transform: none; }
-.menu-cta .btn:hover { text-decoration: underline; text-underline-offset: 5px; }
-@media (max-width: 1180px) {
+/* Phone: "Contact Me" as plain highlighted text, no yellow box */
+@media (max-width: 900px) {
   .menu-cta { margin: 0; }
-  .menu-cta .btn { display: block; padding: 12px 4px !important; font-size: 17px; text-align: left; justify-content: flex-start; }
+  .menu-cta .btn, .menu-cta .btn.btn-y { display: block; background: none !important; box-shadow: none !important; border: 0; padding: 12px 4px !important; border-radius: 0; color: var(--y) !important; font-weight: 600; font-size: 17px; text-align: left; justify-content: flex-start; }
 }
 
 /* Phone: narrower, centred cards */
@@ -605,3 +602,7 @@ a.work-art { text-decoration: none; }
 @media (max-width: 900px) { .footer-mini nav.fm-links { justify-content: center; } }
 .tl-card .link { overflow-wrap: anywhere; max-width: 100%; flex-wrap: wrap; }
 @media (max-width: 600px) { .tl-card .link { font-size: 15px; } .tl-card h3 { font-size: 18px; } }
+
+/* WhatsApp: popup on phones, original round button on desktop */
+@media (min-width: 901px) { .wa-widget { display: none !important; } }
+@media (max-width: 900px) { .wa-float { display: none !important; } }
