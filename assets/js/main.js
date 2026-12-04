@@ -136,6 +136,36 @@
     g.parentNode.insertBefore(h, g);
   });
 
+
+  /* App page: English / Nepali description switch */
+  $$('.lang-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var lang = b.dataset.lang;
+      $$('.lang-btn').forEach(function (x) { var on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      $$('[data-lang-panel]').forEach(function (p) { p.hidden = p.dataset.langPanel !== lang; });
+      try { localStorage.setItem('ap-app-lang', lang); } catch (e) {}
+    });
+  });
+  try { var savedLang = localStorage.getItem('ap-app-lang'); if (savedLang) { var lb = $('.lang-btn[data-lang="' + savedLang + '"]'); if (lb) lb.click(); } } catch (e) {}
+
+  /* App page: reviews that mention the app */
+  var dmBox = $('#dmReviews');
+  if (dmBox && window.fetch) {
+    fetch('/assets/data/dosemate-reviews.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (list) {
+      list = (list || []).filter(function (r) { return /dose\s*mate|डोजमेट/i.test(r.text || ''); });
+      if (!list.length) return;
+      dmBox.innerHTML = '';
+      list.forEach(function (r) {
+        var f = document.createElement('figure'); f.className = 'app-review';
+        var st = document.createElement('div'); st.className = 'app-review-stars'; st.textContent = '★★★★★'.slice(0, Math.max(1, Math.min(5, r.rating || 5)));
+        var q = document.createElement('blockquote'); q.textContent = r.text;
+        var c = document.createElement('figcaption'); c.textContent = r.name || 'Google user';
+        if (r.date) { var d = document.createElement('small'); d.textContent = r.date; c.appendChild(d); }
+        f.appendChild(st); f.appendChild(q); f.appendChild(c); dmBox.appendChild(f);
+      });
+    }).catch(function () {});
+  }
+
   /* Reveal on scroll + skill bars */
   var reveals = $$('.reveal');
   if ('IntersectionObserver' in window) {
