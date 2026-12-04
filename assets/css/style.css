@@ -695,3 +695,7 @@ a.work-art { text-decoration: none; }
   .app-tag { grid-column: 1 / -1; margin: 16px 0 6px !important; font-size: 18px !important; line-height: 1.35; }
   .app-meta { grid-column: 1 / -1; margin: 0 !important; }
 }
+.dl-count { display: inline-flex; align-items: baseline; gap: 6px; margin: 10px 0 0 !important; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-2); font-size: 14px !important; color: var(--muted); }
+.dl-count[hidden], .dl-inline[hidden] { display: none !important; }
+.dl-count b { color: var(--y); font-size: 18px; }
+@media (max-width: 600px) { .dl-count { grid-column: 1 / -1; justify-self: start; } }

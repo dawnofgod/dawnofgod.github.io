@@ -166,6 +166,35 @@
     }).catch(function () {});
   }
 
+
+  /* DoseMate: download tracking (Google Analytics) + public download counter */
+  var COUNTER = 'https://abacus.jasoncameron.dev';
+  var CKEY = 'arunpoudel10/dosemate-downloads';
+  function fmt(n) { return n >= 1000000 ? (Math.floor(n / 100000) / 10) + 'M+' : n >= 1000 ? (Math.floor(n / 100) / 10) + 'K+' : String(n); }
+  function showCount(n) {
+    if (typeof n !== 'number' || n < 1) return;
+    $$('[data-dl-count]').forEach(function (el) {
+      el.hidden = false;
+      $$('[data-dl-num]', el).forEach(function (b) { b.textContent = fmt(n); });
+      var w = el.querySelector('span:not([data-dl-num])'); if (w && !el.classList.contains('dl-inline')) w.textContent = n === 1 ? 'download' : 'downloads';
+    });
+  }
+  if ($('[data-dl-count]') && window.fetch) {
+    fetch(COUNTER + '/get/' + CKEY).then(function (r) { return r.json(); }).then(function (d) { showCount(d.value); }).catch(function () {});
+  }
+  $$('[data-track]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var ev = a.dataset.track;
+      try { if (window.gtag) gtag('event', ev, { link_url: a.href, page_path: location.pathname }); } catch (e) {}
+      if (ev === 'dosemate_download') {
+        var seen = false; try { seen = localStorage.getItem('dm-dl') === '1'; localStorage.setItem('dm-dl', '1'); } catch (e) {}
+        if (!seen && window.fetch) {
+          fetch(COUNTER + '/hit/' + CKEY, { keepalive: true }).then(function (r) { return r.json(); }).then(function (d) { showCount(d.value); }).catch(function () {});
+        }
+      }
+    });
+  });
+
   /* Reveal on scroll + skill bars */
   var reveals = $$('.reveal');
   if ('IntersectionObserver' in window) {

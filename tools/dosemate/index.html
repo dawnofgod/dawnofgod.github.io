@@ -31,6 +31,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Clicker+Script&family=Poppins:wght@300;400;500;600;700;800&display=swap">
 
 <link rel="stylesheet" href="/assets/css/style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D1KNN8CBQ1"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-D1KNN8CBQ1');</script>
 <script>
   try {
     var t = localStorage.getItem('ap-theme'); if (t === 'light') document.documentElement.classList.add('light');
@@ -304,11 +306,12 @@
         <h1>DoseMate</h1>
         <p class="app-tag">Never miss a dose. Never run out.</p>
         <p class="app-meta">Free · Nepali &amp; English · Works offline · Made in Nepal</p>
+        <p class="dl-count" data-dl-count hidden><b data-dl-num>0</b> <span>downloads</span></p>
       </div>
     </div>
     <div class="app-btns app-btns-lg">
-      <a class="btn btn-y" href="https://dosemate-nepal.vercel.app/DoseMate.apk" rel="noopener"><svg class="ic"><use href="#i-arrow"/></svg> Download app (Android)</a>
-      <a class="btn btn-ghost" href="https://dosemate-nepal.vercel.app/" target="_blank" rel="noopener"><svg class="ic"><use href="#i-web"/></svg> Open in browser</a>
+      <a class="btn btn-y" href="https://dosemate-nepal.vercel.app/DoseMate.apk" rel="noopener" data-track="dosemate_download"><svg class="ic"><use href="#i-arrow"/></svg> Download app (Android)</a>
+      <a class="btn btn-ghost" href="https://dosemate-nepal.vercel.app/" target="_blank" rel="noopener" data-track="dosemate_open_web"><svg class="ic"><use href="#i-web"/></svg> Open in browser</a>
     </div>
   </div>
 </section>
