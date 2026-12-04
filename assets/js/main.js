@@ -167,6 +167,47 @@
   }
 
 
+
+  /* DoseMate promo pop-up (runs until 5 Jan 2027, shows again at most every 3 days) */
+  (function () {
+    var END = new Date('2027-01-05T00:00:00+05:45').getTime();
+    var GAP = 3 * 24 * 60 * 60 * 1000;
+    if (Date.now() > END || /\/tools\/dosemate\//.test(location.pathname)) return;
+    var last = 0; try { last = +localStorage.getItem('dm-promo') || 0; } catch (e) {}
+    if (Date.now() - last < GAP) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'promo'; wrap.hidden = true;
+    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'promoTitle');
+    wrap.innerHTML =
+      '<div class="promo-card">' +
+        '<button type="button" class="promo-x" aria-label="Close">&times;</button>' +
+        '<span class="promo-badge">New app</span>' +
+        '<img class="promo-icon" src="/assets/img/apps/dosemate-icon-192.png" width="96" height="96" alt="DoseMate app icon">' +
+        '<h2 id="promoTitle">DoseMate</h2>' +
+        '<p class="promo-tag">Never miss a dose. Never run out.</p>' +
+        '<p class="promo-text">Free medicine reminder app made in Nepal. Alarms for every dose, alerts before your medicine runs out. Nepali &amp; English.</p>' +
+        '<a class="btn btn-y promo-dl" href="https://dosemate-nepal.vercel.app/DoseMate.apk" rel="noopener" data-track="dosemate_download">Download free (Android)</a>' +
+        '<a class="promo-more" href="/tools/dosemate/">See details</a>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    function close() {
+      wrap.classList.remove('show'); document.documentElement.classList.remove('promo-open');
+      setTimeout(function () { wrap.hidden = true; }, 250);
+    }
+    function remember() { try { localStorage.setItem('dm-promo', String(Date.now())); } catch (e) {} }
+    wrap.querySelector('.promo-x').addEventListener('click', function () { try { if (window.gtag) gtag('event', 'dosemate_popup_close'); } catch (e) {} close(); });
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wrap.hidden) close(); });
+    wrap.querySelector('.promo-dl').addEventListener('click', function () { setTimeout(close, 400); });
+    wrap.querySelector('.promo-more').addEventListener('click', function () { try { if (window.gtag) gtag('event', 'dosemate_popup_details'); } catch (e) {} });
+    setTimeout(function () {
+      wrap.hidden = false; remember();
+      requestAnimationFrame(function () { wrap.classList.add('show'); document.documentElement.classList.add('promo-open'); });
+      try { if (window.gtag) gtag('event', 'dosemate_popup_view'); } catch (e) {}
+      var b = wrap.querySelector('.promo-dl'); if (b) b.focus({ preventScroll: true });
+    }, 1500);
+  })();
+
   /* DoseMate: download tracking (Google Analytics) + public download counter */
   var COUNTER = 'https://abacus.jasoncameron.dev';
   var CKEY = 'arunpoudel10/dosemate-downloads';
