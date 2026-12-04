@@ -699,3 +699,4 @@ a.work-art { text-decoration: none; }
 .dl-count[hidden], .dl-inline[hidden] { display: none !important; }
 .dl-count b { color: var(--y); font-size: 18px; }
 @media (max-width: 600px) { .dl-count { grid-column: 1 / -1; justify-self: start; } }
+.new-tag { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: var(--y); color: #0b0b0b; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; vertical-align: 2px; line-height: 1.4; }
