@@ -684,3 +684,14 @@ a.work-art { text-decoration: none; }
   .lang-switch { display: flex; width: 100%; }
   .lang-btn { flex: 1; }
 }
+
+/* Phone: app header - icon beside the name, tagline below */
+@media (max-width: 600px) {
+  .app-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; row-gap: 0; margin: 18px 0 22px; }
+  .app-head picture { grid-row: 1; grid-column: 1; }
+  .app-head > div { display: contents; }
+  .app-icon { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+  .app-hero h1 { grid-row: 1; grid-column: 2; font-size: 46px; margin: 0; }
+  .app-tag { grid-column: 1 / -1; margin: 16px 0 6px !important; font-size: 18px !important; line-height: 1.35; }
+  .app-meta { grid-column: 1 / -1; margin: 0 !important; }
+}
