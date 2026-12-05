@@ -210,7 +210,7 @@
 
   /* DoseMate: download tracking (Google Analytics) + public download counter */
   var COUNTER = 'https://abacus.jasoncameron.dev';
-  var CKEY = 'arunpoudel10/dosemate-downloads';
+  var CKEY = 'arunpoudel10/dosemate-users'; /* counted inside the DoseMate app, once per user */
   function fmt(n) { return n >= 1000000 ? (Math.floor(n / 100000) / 10) + 'M+' : n >= 1000 ? (Math.floor(n / 100) / 10) + 'K+' : String(n); }
   function showCount(n) {
     if (typeof n !== 'number' || n < 1) return;
@@ -227,12 +227,6 @@
     a.addEventListener('click', function () {
       var ev = a.dataset.track;
       try { if (window.gtag) gtag('event', ev, { link_url: a.href, page_path: location.pathname }); } catch (e) {}
-      if (ev === 'dosemate_download') {
-        var seen = false; try { seen = localStorage.getItem('dm-dl') === '1'; localStorage.setItem('dm-dl', '1'); } catch (e) {}
-        if (!seen && window.fetch) {
-          fetch(COUNTER + '/hit/' + CKEY, { keepalive: true }).then(function (r) { return r.json(); }).then(function (d) { showCount(d.value); }).catch(function () {});
-        }
-      }
     });
   });
 
