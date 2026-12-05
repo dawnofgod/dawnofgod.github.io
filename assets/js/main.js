@@ -186,7 +186,7 @@
         '<h2 id="promoTitle">DoseMate</h2>' +
         '<p class="promo-tag">Never miss a dose. Never run out.</p>' +
         '<p class="promo-text">Free medicine reminder app made in Nepal. Alarms for every dose, alerts before your medicine runs out. Nepali &amp; English.</p>' +
-        '<a class="btn btn-y promo-dl" href="https://dosemate-nepal.vercel.app/DoseMate.apk" rel="noopener" data-track="dosemate_download">Download free (Android)</a>' +
+        '<a class="btn btn-y promo-dl" href="https://dosemate-nepal.vercel.app/install" rel="noopener" data-track="dosemate_download">Download free</a>' +
         '<a class="promo-more" href="/tools/dosemate/">See details</a>' +
       '</div>';
     document.body.appendChild(wrap);
