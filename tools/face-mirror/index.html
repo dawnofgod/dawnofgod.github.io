@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Face mirror</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful animation-studio monitor, confident and warm
+   IDEA: a puppeteer's live monitor: the character on stage, the rig readouts beside it
+   PICTURE: Juni, an original teal-haired character, big under a spotlight
+   COLOUR and TYPE: deep plum stage, teal hair, coral accent; Rubik titles, Inter body
+   LAYOUT: stage left (wide), camera + controls + live meters right; stacks below 900px */
+:root{--bg:#17122a;--panel:#211a3a;--line:#3a3060;--ink:#f3eefe;--mute:#b4aad3;--acc:#ff7a66;--teal:#3fd0c0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:18px max(4vw,16px)}
+h1{font:700 clamp(26px,3.2vw,38px)/1.05 Rubik,sans-serif;margin:0}
+h1 small{display:block;font:400 15px/1.4 Inter,sans-serif;color:var(--mute);margin-top:6px}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 32px;max-width:1360px;margin:0 auto}
+.stage{position:relative;align-self:start;height:min(82vh,780px);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 50% 42%,#4a3a86 0%,#2a2152 55%,#1b1535 100%);min-height:520px;display:grid;place-items:center}
+.stage svg{width:100%;height:100%;display:block}
+.mood{position:absolute;left:18px;top:16px;background:#0008;border:1px solid #ffffff22;border-radius:999px;padding:6px 14px;font:600 15px Rubik,sans-serif}
+.hint{position:absolute;left:18px;bottom:14px;right:18px;margin:0;color:var(--ink);font-size:14px;background:#140f26d9;border-radius:12px;padding:8px 12px;width:fit-content;max-width:calc(100% - 36px)}
+aside{display:grid;gap:16px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font:600 17px Rubik,sans-serif;margin:0 0 10px}
+.cam{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#0d0a18}
+.cam canvas{width:100%;height:100%;display:block}
+.cam p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;margin:0;color:var(--mute);font-size:14px}
+video{display:none}
+.pick{display:flex;gap:6px;background:#2d2550;border:1px solid var(--line);border-radius:14px;padding:4px}
+.pick button{border:0;background:transparent;min-height:40px}
+.pick button[aria-pressed=true]{background:var(--teal);color:#062a27}
+svg.male .f-only,svg.female .m-only{display:none}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#2d2550;color:var(--ink);cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#2a0d08}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-size:14px;color:var(--mute);margin-top:10px}
+.status.err{color:#ffb4a8}
+label{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;color:var(--mute);min-height:36px}
+label output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.sw{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;color:var(--ink)}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+.meters{display:grid;gap:6px}
+.m{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.m i{display:block;height:8px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.m b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--acc));border-radius:9px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{min-height:420px;height:70vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Face mirror<small><span id="cname">Juni</span> copies your expressions live from your webcam. Everything runs in your browser; no video leaves your computer.</small></h1>
+  <div class="row"><div class="pick" role="group" aria-label="Character"><button data-c="juni" aria-pressed="true">Juni</button><button data-c="kai" aria-pressed="false">Kai</button></div><button id="start" class="go">Start camera</button><button id="neutral" disabled>Set neutral pose</button></div>
+</header>
+<main>
+  <section class="stage" aria-label="Animated character">
+    <div class="mood" id="mood" aria-live="polite">Idle demo</div>
+    <svg id="svg" class="female" viewBox="40 60 520 640" role="img" aria-label="Juni, a character with a teal bob haircut">
+      <defs>
+        <radialGradient id="gSkin" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#f6c6a3"/><stop offset=".7" stop-color="#e6a681"/><stop offset="1" stop-color="#c9825f"/></radialGradient>
+        <linearGradient id="gLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7a985"/><stop offset="1" stop-color="#d48f6c"/></linearGradient>
+        <linearGradient id="gHair" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#5fe3d2"/><stop offset=".45" stop-color="#1fa39a"/><stop offset="1" stop-color="#0d5f63"/></linearGradient>
+        <linearGradient id="gHairB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#127a78"/><stop offset="1" stop-color="#083c44"/></linearGradient>
+        <radialGradient id="gIris" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#9be36b"/><stop offset=".55" stop-color="#3c8f4a"/><stop offset="1" stop-color="#1c4a2b"/></radialGradient>
+        <radialGradient id="gBlush"><stop offset="0" stop-color="#ff6f7d" stop-opacity=".65"/><stop offset="1" stop-color="#ff6f7d" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gSweater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a6e"/><stop offset="1" stop-color="#d9503e"/></linearGradient>
+        <linearGradient id="gLip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9657a"/><stop offset="1" stop-color="#b9455c"/></linearGradient>
+        <radialGradient id="gSkinM" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#d9a074"/><stop offset=".7" stop-color="#bf8158"/><stop offset="1" stop-color="#9a5f3d"/></radialGradient>
+        <linearGradient id="gLidM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58a62"/><stop offset="1" stop-color="#b0744e"/></linearGradient>
+        <linearGradient id="gHairM" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#6b4a36"/><stop offset=".5" stop-color="#3d2a20"/><stop offset="1" stop-color="#221712"/></linearGradient>
+        <radialGradient id="gIrisM" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#d7a35a"/><stop offset=".55" stop-color="#7a4a22"/><stop offset="1" stop-color="#3a220f"/></radialGradient>
+        <linearGradient id="gSweaterM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fae63"/><stop offset="1" stop-color="#4c7a3c"/></linearGradient>
+        <linearGradient id="gLipM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b46f62"/><stop offset="1" stop-color="#94544a"/></linearGradient>
+        <clipPath id="cEye" clipPathUnits="userSpaceOnUse"><path d="M-33 2C-23-22 21-26 33-3C23 15-21 17-33 2Z"/></clipPath>
+        <clipPath id="cMouth" clipPathUnits="userSpaceOnUse"><path id="mClip"/></clipPath>
+        <filter id="fSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <ellipse cx="300" cy="690" rx="210" ry="26" fill="#0005" filter="url(#fSoft)"/>
+      <g id="body">
+        <path id="sweater" d="M120 700C120 610 190 585 255 572L345 572C410 585 480 610 480 700Z" fill="url(#gSweater)"/>
+        <path id="neck" d="M262 520L262 585C275 605 325 605 338 585L338 520Z" fill="#d18e6a"/>
+        <path id="collar" d="M250 574C270 600 330 600 350 574L362 580C340 618 260 618 238 580Z" fill="#ffd0bf" opacity=".9"/>
+      </g>
+      <g id="head">
+        <path id="hairBackM" class="m-only" d="M300 116C424 116 466 200 460 300L452 352L148 352L140 300C134 200 176 116 300 116Z" fill="#241812"/>
+        <path id="hairBack" class="f-only" d="M300 112C440 112 492 210 486 340C482 430 476 492 460 548C420 566 380 566 352 552L248 552C220 566 180 566 140 548C124 492 118 430 114 340C108 210 160 112 300 112Z" fill="url(#gHairB)"/>
+        <g id="ears">
+          <g transform="translate(166 350)"><path d="M6-30C-20-36-26 0-16 18C-8 32 4 32 10 24Z" fill="#e0a07c" class="ear"/><path d="M2-18C-10-20-12 2-4 12" fill="none" stroke="#b9734f" stroke-width="3" stroke-linecap="round"/><circle class="f-only" cx="-6" cy="34" r="7" fill="none" stroke="#ffd35a" stroke-width="3"/></g>
+          <g transform="translate(434 350) scale(-1 1)"><path d="M6-30C-20-36-26 0-16 18C-8 32 4 32 10 24Z" fill="#e0a07c" class="ear"/><path d="M2-18C-10-20-12 2-4 12" fill="none" stroke="#b9734f" stroke-width="3" stroke-linecap="round"/></g>
+        </g>
+        <path id="face" fill="url(#gSkin)"/>
+        <path id="stubble" class="m-only" fill="#2b1d16" opacity=".22"/>
+        <g id="feat">
+          <ellipse id="blushL" cx="222" cy="418" rx="34" ry="20" fill="url(#gBlush)"/>
+          <ellipse id="blushR" cx="378" cy="418" rx="34" ry="20" fill="url(#gBlush)"/>
+          <g id="freckles" fill="#b86a48" opacity=".55"><circle cx="208" cy="396" r="2.2"/><circle cx="222" cy="404" r="1.8"/><circle cx="236" cy="396" r="2"/><circle cx="214" cy="412" r="1.6"/><circle cx="392" cy="396" r="2.2"/><circle cx="378" cy="404" r="1.8"/><circle cx="364" cy="396" r="2"/><circle cx="386" cy="412" r="1.6"/></g>
+          <g id="eyeL" class="eye"></g>
+          <g id="eyeR" class="eye"></g>
+          <g id="nose">
+            <path d="M300 352C296 372 290 390 286 402" fill="none" stroke="#c98463" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+            <path id="nostrils" d="M282 410C288 418 296 416 300 414C304 416 312 418 318 410" fill="none" stroke="#a8603f" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="303" cy="398" rx="7" ry="5" fill="#fff" opacity=".25"/>
+            <g id="sneer" opacity="0" stroke="#b9734f" stroke-width="2" fill="none" stroke-linecap="round"><path d="M284 372l-8 6M316 372l8 6"/></g>
+          </g>
+          <g id="mouth">
+            <path id="mIn" fill="#3b0f1e"/>
+            <g clip-path="url(#cMouth)">
+              <ellipse id="tongue" fill="#d95b74"/>
+              <rect id="teethU" fill="#fbf7f2"/>
+              <rect id="teethL" fill="#ece4dc"/>
+            </g>
+            <path id="stache" class="m-only" fill="#2b1d16" opacity=".3"/>
+            <path id="lipU" fill="url(#gLip)"/>
+            <path id="lipL" fill="url(#gLip)"/>
+            <path id="lipShine" fill="#fff" opacity=".28"/>
+            <path id="dimL" fill="none" stroke="#b9734f" stroke-width="2.5" stroke-linecap="round"/>
+            <path id="dimR" fill="none" stroke="#b9734f" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g id="bangs">
+          <g class="f-only">
+          <path d="M150 336C138 196 210 118 302 116C396 114 466 192 452 336C434 270 404 232 366 214C346 246 300 258 252 238C222 262 190 284 162 318Z" fill="url(#gHair)"/>
+          <path d="M252 238C276 210 290 170 300 140M366 214C360 190 350 166 334 146" fill="none" stroke="#0c6a68" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+          <path d="M210 170C240 140 290 132 330 140" fill="none" stroke="#bff7ef" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+          <path d="M392 150c22 -26 52 -26 62 -8c-20 -4 -36 6 -46 22z" fill="#ff7a66"/>
+          </g>
+          <g class="m-only">
+            <path d="M144 318C134 200 196 112 300 106C408 100 470 186 456 318C450 262 438 232 420 212C392 196 344 190 300 176C268 196 228 204 200 214C172 236 154 270 144 318Z" fill="url(#gHairM)"/>
+            <path d="M196 168C214 120 256 96 300 94C330 88 352 80 368 92C356 96 350 102 352 110C386 104 418 122 430 150C402 132 372 134 340 140C300 146 250 150 196 168Z" fill="#4a3326"/>
+            <path d="M232 140C262 124 300 118 336 122M258 172C282 160 312 154 344 156M360 128C386 132 410 144 424 160" fill="none" stroke="#7a5640" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+            <path d="M146 300L158 300L162 360L150 362Z M454 300L442 300L438 360L450 362Z" fill="#2b1d16"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <p class="hint" id="hint">Press Start camera and allow access. Face the camera in good light.</p>
+  </section>
+  <aside>
+    <div class="card">
+      <h2>Camera</h2>
+      <div class="cam"><canvas id="cv" width="480" height="360"></canvas><p id="camMsg">Camera is off</p></div>
+      <div class="status" id="status">The face model (about 4 MB) downloads the first time you start.</div>
+      <video id="vid" playsinline muted></video>
+    </div>
+    <div class="card">
+      <h2>Controls</h2>
+      <div class="sw"><input type="checkbox" id="mirror" checked><label for="mirror" style="display:block;min-height:0;color:var(--ink);font-size:15px">Mirror mode (the character moves like your reflection)</label></div>
+      <div class="sw"><input type="checkbox" id="mesh" checked><label for="mesh" style="display:block;min-height:0;color:var(--ink);font-size:15px">Show tracking dots on the camera view</label></div>
+      <label>Smoothing<input type="range" id="smooth" min="0" max="0.9" step="0.05" value="0.5"><output id="smoothO">0.50</output></label>
+      <label>Expression boost<input type="range" id="gain" min="0.6" max="2" step="0.05" value="1.25"><output id="gainO">1.25</output></label>
+      <label>Head motion<input type="range" id="headGain" min="0" max="1.6" step="0.05" value="1"><output id="headGainO">1.00</output></label>
+    </div>
+    <div class="card">
+      <h2>Live expression readout</h2>
+      <div class="meters" id="meters"></div>
+    </div>
+  </aside>
+</main>
+<script type="module">
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const f=n=>n.toFixed(1);
+
+// ---------- build eyes (left uses local coords, right is mirrored) ----------
+function buildEye(g){
+  g.innerHTML=`<path class="crease" fill="none" stroke="#b9734f" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+  <path d="M-33 2C-23-22 21-26 33-3C23 15-21 17-33 2Z" fill="#fffaf5"/>
+  <g clip-path="url(#cEye)"><g class="iris"><circle r="16" fill="url(#gIris)"/><circle r="16" fill="none" stroke="#123020" stroke-width="2"/><circle class="pupil" r="7" fill="#0b0b12"/><circle cx="5" cy="-6" r="4.2" fill="#fff"/><circle cx="-5" cy="5" r="2" fill="#fff" opacity=".8"/></g>
+  <path d="M-40-30H40V-12C10-22-10-22-40-12Z" fill="#000" opacity=".08"/>
+  <path class="lidU" fill="url(#gLid)"/><path class="lidL" fill="#e3a07c"/></g>
+  <path class="lash" fill="none" stroke="#2a1420" stroke-width="4" stroke-linecap="round"/>
+  <path class="flick" fill="none" stroke="#2a1420" stroke-width="3.2" stroke-linecap="round"/>
+  <path class="brow" fill="#0f4f53" stroke="#0f4f53" stroke-width="2" stroke-linejoin="round"/>`;
+  const q=s=>g.querySelector(s);
+  return {g,iris:q('.iris'),pupil:q('.pupil'),lidU:q('.lidU'),lidL:q('.lidL'),lash:q('.lash'),flick:q('.flick'),brow:q('.brow'),crease:q('.crease')};
+}
+const EL=buildEye($('eyeL')),ER=buildEye($('eyeR'));
+
+// ---------- characters ----------
+const CH={
+  juni:{name:'Juni',cls:'female',skin:'gSkin',lid:'gLid',iris:'gIris',lip:'gLip',sweater:'gSweater',neck:'#d18e6a',ear:'#e0a07c',collar:'#ffd0bf',brow:'#0f4f53',lash:4,flick:1,browT:1,jaw:0,freckles:.55,blush:1,alt:'Juni, a character with a teal bob haircut'},
+  kai:{name:'Kai',cls:'male',skin:'gSkinM',lid:'gLidM',iris:'gIrisM',lip:'gLipM',sweater:'gSweaterM',neck:'#ad6f49',ear:'#bb7d55',collar:'#e9e2cf',brow:'#2b1d16',lash:2.6,flick:0,browT:1.6,jaw:1,freckles:0,blush:.35,alt:'Kai, a character with short brown hair and light stubble'}
+};
+let C=CH.juni;
+function applyChar(id){
+  C=CH[id]||CH.juni;
+  const svg=$('svg');svg.setAttribute('class',C.cls);svg.setAttribute('aria-label',C.alt);
+  $('face').setAttribute('fill',`url(#${C.skin})`);$('sweater').setAttribute('fill',`url(#${C.sweater})`);
+  $('neck').setAttribute('fill',C.neck);$('collar').setAttribute('fill',C.collar);
+  document.querySelectorAll('.ear').forEach(e=>e.setAttribute('fill',C.ear));
+  $('freckles').setAttribute('opacity',C.freckles);
+  $('lipU').setAttribute('fill',`url(#${C.lip})`);$('lipL').setAttribute('fill',`url(#${C.lip})`);
+  for(const E of[EL,ER]){
+    E.g.querySelector('.iris circle').setAttribute('fill',`url(#${C.iris})`);
+    E.lidU.setAttribute('fill',`url(#${C.lid})`);E.lidL.setAttribute('fill',C.ear);
+    E.lash.setAttribute('stroke-width',C.lash);E.flick.style.display=C.flick?'':'none';
+    E.brow.setAttribute('fill',C.brow);E.brow.setAttribute('stroke',C.brow);
+  }
+  $('cname').textContent=C.name;
+  document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id?'true':'false'));
+  try{localStorage.setItem('faceMirrorChar',id)}catch(e){}
+}
+
+// ---------- pose model ----------
+const KEYS=['blinkL','blinkR','wideL','wideR','squintL','squintR','browUp','browDownL','browDownR','browOutL','browOutR','gx','gy','jaw','close','smileL','smileR','frownL','frownR','stretchL','stretchR','pucker','funnel','rollU','rollL','shrug','press','upperUp','lowerDown','shift','puff','cheekL','cheekR','sneerL','sneerR','yaw','pitch','roll'];
+const P={},T={};KEYS.forEach(k=>{P[k]=0;T[k]=0});
+
+function drawEye(E,cx,cy,dir,blink,wide,squint,gx,gy,browIn,browDn,browOut,scaleX){
+  E.g.setAttribute('transform',`translate(${f(cx)} ${f(cy)}) scale(${f(dir*scaleX)} 1)`);
+  // dir=-1 for right eye: gaze x must flip in local space
+  const lx=gx*dir;
+  E.iris.setAttribute('transform',`translate(${f(lx*13)} ${f(gy*8-1)})`);
+  E.pupil.setAttribute('r',f(7-wide*1.5+squint*0.6));
+  const c=lerp(-31-wide*11,27,clamp(blink));
+  E.lidU.setAttribute('d',`M-42-60H42V-1C18 ${f(c)} -18 ${f(c)} -42 1Z`);
+  const d=lerp(24,2,clamp(squint));
+  E.lidL.setAttribute('d',`M-42 50H42V-1C18 ${f(d)} -18 ${f(d)} -42 3Z`);
+  E.lash.setAttribute('d',`M-36 2C-18 ${f(c+1)} 18 ${f(c+1)} 35-2`);
+  const fy=lerp(-10,6,clamp(blink));
+  E.flick.setAttribute('d',`M-34 0L-44 ${f(fy-2)}M-30-6L-40 ${f(fy-12)}`);
+  const cr=-34-wide*5+blink*7;
+  E.crease.setAttribute('d',`M-30-20C-12 ${f(cr)} 12 ${f(cr)} 30-22`);
+  // brow: +x is the inner end (toward the nose)
+  const yi=-52-browIn*16+browDn*20-wide*4, ym=-62-browOut*7-browIn*5+browDn*10-wide*4, yo=-52-browOut*13+browDn*3-wide*3;
+  const t=C.browT;E.brow.setAttribute('d',`M-38 ${f(yo-(t-1)*2)}Q-4 ${f(ym-8*t)} 30 ${f(yi-6*t)}L31 ${f(yi+4*t)}Q-4 ${f(ym+3*t)} -38 ${f(yo+3*t)}Z`);
+}
+
+function render(){
+  const yaw=P.yaw,pitch=P.pitch,roll=P.roll;
+  $('head').setAttribute('transform',`translate(${f(yaw*1.1)} ${f(pitch*0.7)}) rotate(${f(roll)} 300 540)`);
+  $('body').setAttribute('transform',`translate(${f(yaw*0.25)} 0) rotate(${f(roll*0.15)} 300 700)`);
+  $('feat').setAttribute('transform',`translate(${f(yaw*1.5)} ${f(pitch*1.3)})`);
+  $('bangs').setAttribute('transform',`translate(${f(yaw*0.35)} ${f(pitch*0.5)})`);
+  $('hairBack').setAttribute('transform',`translate(${f(-yaw*0.3)} ${f(-pitch*0.3)})`);
+  $('ears').setAttribute('transform',`translate(${f(-yaw*0.9)} ${f(-pitch*0.8)})`);
+  // face outline: chin drops with jaw, cheeks puff
+  const chin=548+P.jaw*24-P.pucker*2, cw=140-P.puff*16, yc=yaw*0.35;
+  const j=C.jaw*26, cx2=300+yaw*1.2;
+  $('face').setAttribute('d',`M${f(300+yc)} 150C410 150 450 230 ${f(450+P.puff*10)} 330C${f(450+P.puff*16+j*0.4)} 430 ${f(390+j)} ${f(chin-30+j*0.6)} ${f(cx2+j*0.8)} ${f(chin)}L${f(cx2-j*0.8)} ${f(chin)}C${f(210-j)} ${f(chin-30+j*0.6)} ${f(150-P.puff*16-j*0.4)} 430 ${f(150-P.puff*10)} 330C150 230 190 150 ${f(300+yc)} 150Z`);
+  if(C.jaw){
+    const mx=300+P.shift*16+yaw*1.5;
+    $('stubble').setAttribute('d',`M${f(156-P.puff*12)} 380C${f(162-P.puff*14)} 450 ${f(214-j)} ${f(chin-22+j*0.6)} ${f(cx2-j*0.8)} ${f(chin)}L${f(cx2+j*0.8)} ${f(chin)}C${f(386+j)} ${f(chin-22+j*0.6)} ${f(438+P.puff*14)} 450 ${f(444+P.puff*12)} 380C420 420 380 ${f(440+P.jaw*10)} ${f(mx+46)} ${f(446+P.jaw*12)}C${f(mx+20)} ${f(436+P.jaw*10)} ${f(mx-20)} ${f(436+P.jaw*10)} ${f(mx-46)} ${f(446+P.jaw*12)}C220 ${f(440+P.jaw*10)} 180 420 ${f(156-P.puff*12)} 380Z`);
+  }
+  void cw;
+  const tL=1-Math.max(0,-yaw)/45*0.28, tR=1-Math.max(0,yaw)/45*0.28;
+  drawEye(EL,240,332,1,P.blinkL,P.wideL,Math.max(P.squintL,P.cheekL*0.7),P.gx,P.gy,P.browUp,P.browDownL,P.browOutL,tL);
+  drawEye(ER,360,332,-1,P.blinkR,P.wideR,Math.max(P.squintR,P.cheekR*0.7),P.gx,P.gy,P.browUp,P.browDownR,P.browOutR,tR);
+  // blush, nose
+  $('blushL').setAttribute('opacity',f(C.blush*(0.45+P.cheekL*0.5+P.smileL*0.3)));
+  $('blushR').setAttribute('opacity',f(C.blush*(0.45+P.cheekR*0.5+P.smileR*0.3)));
+  const sn=(P.sneerL+P.sneerR)/2;
+  $('nostrils').setAttribute('transform',`translate(0 ${f(-sn*5)})`);
+  $('sneer').setAttribute('opacity',f(clamp(sn*1.4)));
+  // mouth
+  const smile=(P.smileL+P.smileR)/2, stretch=(P.stretchL+P.stretchR)/2;
+  const w=44*(1+0.3*smile+0.25*stretch-0.42*P.pucker-0.3*P.funnel);
+  const open=clamp(Math.max(0,P.jaw-P.close*0.9)*1.2+P.funnel*0.25+P.lowerDown*0.12-P.press*0.2);
+  const yl=-P.smileL*13+P.frownL*10+P.stretchL*2, yr=-P.smileR*13+P.frownR*10+P.stretchR*2;
+  const iT=-1-open*7-P.upperUp*5, iB=1+open*44+P.lowerDown*7+P.funnel*6;
+  const ut=iT-(10-P.rollU*6+P.pucker*4+P.funnel*2), lb=iB+(12-P.rollL*8+P.pucker*5+P.shrug*3);
+  const xl=-w,xr=w, ox=0.52+P.funnel*0.25;
+  $('mouth').setAttribute('transform',`translate(${f(300+P.shift*16)} ${f(466+P.jaw*8)})`);
+  const inner=`M${f(xl)} ${f(yl)}C${f(xl*ox)} ${f(iT)} ${f(xr*ox)} ${f(iT)} ${f(xr)} ${f(yr)}C${f(xr*ox)} ${f(iB)} ${f(xl*ox)} ${f(iB)} ${f(xl)} ${f(yl)}Z`;
+  $('mIn').setAttribute('d',inner);$('mClip').setAttribute('d',inner);
+  $('teethU').setAttribute('x',f(-w));$('teethU').setAttribute('y',f(iT-6));$('teethU').setAttribute('width',f(2*w));$('teethU').setAttribute('height','13');
+  $('teethL').setAttribute('x',f(-w));$('teethL').setAttribute('y',f(iB-7));$('teethL').setAttribute('width',f(2*w));$('teethL').setAttribute('height','9');
+  const tg=$('tongue');tg.setAttribute('cx','0');tg.setAttribute('cy',f(iB-3));tg.setAttribute('rx',f(w*0.55));tg.setAttribute('ry',f(6+open*8));
+  $('lipU').setAttribute('d',`M${f(xl)} ${f(yl)}C${f(xl*0.62)} ${f(ut+3)} -15 ${f(ut-3)} 0 ${f(ut+2)}C15 ${f(ut-3)} ${f(xr*0.62)} ${f(ut+3)} ${f(xr)} ${f(yr)}C${f(xr*ox)} ${f(iT)} ${f(xl*ox)} ${f(iT)} ${f(xl)} ${f(yl)}Z`);
+  $('lipL').setAttribute('d',`M${f(xl)} ${f(yl)}C${f(xl*ox)} ${f(iB)} ${f(xr*ox)} ${f(iB)} ${f(xr)} ${f(yr)}C${f(xr*0.6)} ${f(lb)} ${f(xl*0.6)} ${f(lb)} ${f(xl)} ${f(yl)}Z`);
+  if(C.jaw)$('stache').setAttribute('d',`M${f(xl-6)} ${f(yl+2)}C${f(xl*0.7)} ${f(ut-16)} -12 ${f(ut-15)} 0 ${f(ut-12)}C12 ${f(ut-15)} ${f(xr*0.7)} ${f(ut-16)} ${f(xr+6)} ${f(yr+2)}C${f(xr*0.6)} ${f(ut-3)} ${f(xl*0.6)} ${f(ut-3)} ${f(xl-6)} ${f(yl+2)}Z`);
+  $('lipShine').setAttribute('opacity',C.jaw?'.12':'.28');$('lipShine').setAttribute('d',`M-12 ${f(lb-4)}Q0 ${f(lb-1)} 12 ${f(lb-4)}Q0 ${f(lb-6.5)} -12 ${f(lb-4)}Z`);
+  $('dimL').setAttribute('d',`M${f(xl-4)} ${f(yl-8)}Q${f(xl-9)} ${f(yl)} ${f(xl-4)} ${f(yl+7)}`);
+  $('dimR').setAttribute('d',`M${f(xr+4)} ${f(yr-8)}Q${f(xr+9)} ${f(yr)} ${f(xr+4)} ${f(yr+7)}`);
+  $('dimL').setAttribute('opacity',f(clamp(P.smileL*1.4-0.3)));$('dimR').setAttribute('opacity',f(clamp(P.smileR*1.4-0.3)));
+}
+
+// ---------- expression label ----------
+function mood(){
+  const s=(P.smileL+P.smileR)/2,bl=Math.abs(P.blinkL-P.blinkR);
+  if(bl>0.45&&Math.max(P.blinkL,P.blinkR)>0.55)return 'Wink';
+  if(P.jaw>0.35&&P.browUp>0.35)return 'Surprised';
+  if(s>0.45)return P.jaw>0.25?'Laughing':'Happy';
+  if(P.pucker>0.5||P.funnel>0.45)return 'Ooh';
+  if((P.browDownL+P.browDownR)/2>0.4)return 'Grumpy';
+  if((P.frownL+P.frownR)/2>0.35)return 'Sad';
+  if(P.puff>0.35)return 'Puffed up';
+  if(P.blinkL>0.6&&P.blinkR>0.6)return 'Eyes closed';
+  if(P.jaw>0.2)return 'Talking';
+  return 'Neutral';
+}
+
+// ---------- meters ----------
+const METERS=[['Blink left','blinkL'],['Blink right','blinkR'],['Jaw open','jaw'],['Smile','smile'],['Brows up','browUp'],['Brows down','browDn'],['Pucker','pucker'],['Squint','squint'],['Cheek puff','puff'],['Head turn','yawN'],['Head tilt','rollN']];
+$('meters').innerHTML=METERS.map(([l,k])=>`<div class="m"><span>${l}</span><i><b id="m_${k}"></b></i></div>`).join('');
+function meters(){
+  const v={blinkL:P.blinkL,blinkR:P.blinkR,jaw:P.jaw,smile:(P.smileL+P.smileR)/2,browUp:P.browUp,browDn:(P.browDownL+P.browDownR)/2,pucker:Math.max(P.pucker,P.funnel),squint:(P.squintL+P.squintR)/2,puff:P.puff,yawN:Math.abs(P.yaw)/35,rollN:Math.abs(P.roll)/30};
+  for(const[,k]of METERS)$('m_'+k).style.width=(clamp(v[k])*100).toFixed(0)+'%';
+}
+
+// ---------- idle demo ----------
+function demo(t){
+  const s=t/1000, blinkPhase=(s%3.7);
+  const b=blinkPhase<0.16?Math.sin(blinkPhase/0.16*Math.PI):0;
+  KEYS.forEach(k=>T[k]=0);
+  T.blinkL=T.blinkR=b;
+  T.gx=Math.sin(s*0.7)*0.6;T.gy=Math.sin(s*0.45)*0.25;
+  const sm=clamp(Math.sin(s*0.5)*1.4-0.2);T.smileL=T.smileR=sm*0.8;T.cheekL=T.cheekR=sm*0.4;
+  T.browUp=clamp(Math.sin(s*0.31+1)*1.5-0.6);T.wideL=T.wideR=T.browUp*0.4;
+  T.jaw=clamp(Math.sin(s*0.23)*1.6-1)*(0.3+0.3*Math.abs(Math.sin(s*9)));
+  T.yaw=Math.sin(s*0.4)*16;T.pitch=Math.sin(s*0.33)*6;T.roll=Math.sin(s*0.27)*7;
+}
+
+// ---------- tracking ----------
+let landmarker=null,running=false,lastVT=-1,latest=null,base=null,calib=[],mirror=true,frame=0;
+const vid=$('vid'),cv=$('cv'),cx=cv.getContext('2d');
+const setStatus=(m,err)=>{const s=$('status');s.textContent=m;s.classList.toggle('err',!!err)};
+
+async function start(){
+  const btn=$('start');btn.disabled=true;
+  try{
+    setStatus('Asking for camera permission…');
+    const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
+    vid.srcObject=stream;await vid.play();
+    $('camMsg').textContent='';
+    if(!landmarker){
+      setStatus('Loading the face tracking model…');
+      const {FilesetResolver,FaceLandmarker}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs');
+      const files=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm');
+      const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
+      try{landmarker=await FaceLandmarker.createFromOptions(files,opts('GPU'))}
+      catch(e){landmarker=await FaceLandmarker.createFromOptions(files,opts('CPU'))}
+    }
+    running=true;calib=[];base=null;
+    $('neutral').disabled=false;btn.textContent='Camera on';
+    setStatus(`Tracking. Hold a relaxed face for a second so ${C.name} can learn your neutral pose.`);
+    $('hint').textContent='Try smiling, raising your brows, winking, opening your mouth wide, puffing your cheeks or turning your head.';
+  }catch(e){
+    btn.disabled=false;
+    const msg=e&&e.name==='NotAllowedError'?'Camera permission was refused. Allow the camera for this page in your browser\'s address bar, then press Start camera again.'
+      :e&&e.name==='NotFoundError'?'No camera was found on this device.'
+      :'Could not start: '+(e&&e.message||e)+'. Check your internet connection (the tracker loads from the web the first time) and use Chrome, Edge or Firefox.';
+    setStatus(msg,true);$('camMsg').textContent='Camera is off';
+  }
+}
+
+function track(now){
+  if(vid.currentTime===lastVT||vid.readyState<2)return;
+  lastVT=vid.currentTime;
+  const r=landmarker.detectForVideo(vid,now);
+  const W=vid.videoWidth,H=vid.videoHeight;
+  if(cv.width!==W&&W){cv.width=W;cv.height=H}
+  cx.save();if(mirror){cx.translate(cv.width,0);cx.scale(-1,1)}
+  cx.drawImage(vid,0,0,cv.width,cv.height);
+  const lm=r.faceLandmarks&&r.faceLandmarks[0];
+  if(lm&&$('mesh').checked){cx.fillStyle='#3fd0c0';for(let i=0;i<lm.length;i+=2)cx.fillRect(lm[i].x*cv.width-1.5,lm[i].y*cv.height-1.5,3,3)}
+  cx.restore();
+  if(!lm){latest=null;return}
+  const bs={};(r.faceBlendshapes[0]?.categories||[]).forEach(c=>bs[c.categoryName]=c.score);
+  // head pose from landmarks (raw camera image space)
+  const n=lm[1],a=lm[234],b=lm[454],e1=lm[33],e2=lm[263],ch=lm[152];
+  const dx=(n.x-(a.x+b.x)/2)/Math.max(1e-3,Math.abs(b.x-a.x));
+  const em=(e1.y+e2.y)/2, pr=(n.y-em)/Math.max(1e-3,ch.y-em);
+  const rr=Math.atan2((e2.y-e1.y)*H,(e2.x-e1.x)*W)*180/Math.PI;
+  latest={bs,dx,pr,rr};
+  if(!base){calib.push(latest);if(calib.length>=20){base={dx:calib.reduce((s,c)=>s+c.dx,0)/20,pr:calib.reduce((s,c)=>s+c.pr,0)/20,rr:calib.reduce((s,c)=>s+c.rr,0)/20};setStatus('Tracking. Press Set neutral pose any time the character looks off-centre.')}}
+}
+
+function fromTracking(){
+  if(!latest){KEYS.forEach(k=>T[k]*=0.9);return}
+  const {bs}=latest,g=+$('gain').value,hg=+$('headGain').value;
+  const v=k=>bs[k]||0, G=x=>clamp(x*g);
+  // screen-left of the character = your left when mirrored
+  const sL=mirror?'Left':'Right',sR=mirror?'Right':'Left';
+  T.blinkL=clamp(v('eyeBlink'+sL)*1.15);T.blinkR=clamp(v('eyeBlink'+sR)*1.15);
+  T.wideL=G(v('eyeWide'+sL));T.wideR=G(v('eyeWide'+sR));
+  T.squintL=G(v('eyeSquint'+sL));T.squintR=G(v('eyeSquint'+sR));
+  T.browUp=G(v('browInnerUp'));T.browDownL=G(v('browDown'+sL));T.browDownR=G(v('browDown'+sR));
+  T.browOutL=G(v('browOuterUp'+sL));T.browOutR=G(v('browOuterUp'+sR));
+  const yourLeft=(v('eyeLookOutLeft')+v('eyeLookInRight')-v('eyeLookInLeft')-v('eyeLookOutRight'))/2;
+  T.gx=clamp((mirror?-yourLeft:yourLeft)*1.8,-1,1);
+  T.gy=clamp(((v('eyeLookDownLeft')+v('eyeLookDownRight'))-(v('eyeLookUpLeft')+v('eyeLookUpRight')))*0.9,-1,1);
+  T.jaw=G(v('jawOpen'));T.close=clamp(v('mouthClose'));
+  T.smileL=G(v('mouthSmile'+sL));T.smileR=G(v('mouthSmile'+sR));
+  T.frownL=G(v('mouthFrown'+sL));T.frownR=G(v('mouthFrown'+sR));
+  T.stretchL=G(v('mouthStretch'+sL));T.stretchR=G(v('mouthStretch'+sR));
+  T.pucker=G(v('mouthPucker'));T.funnel=G(v('mouthFunnel'));
+  T.rollU=G(v('mouthRollUpper'));T.rollL=G(v('mouthRollLower'));T.shrug=G(v('mouthShrugLower'));
+  T.press=G((v('mouthPressLeft')+v('mouthPressRight'))/2);
+  T.upperUp=G((v('mouthUpperUpLeft')+v('mouthUpperUpRight'))/2);T.lowerDown=G((v('mouthLowerDownLeft')+v('mouthLowerDownRight'))/2);
+  const ml=v('mouthLeft'),mr=v('mouthRight'); // mouthLeft = toward your left
+  T.shift=clamp((mirror?(mr-ml):(ml-mr))*g,-1,1);
+  T.puff=G(v('cheekPuff'));T.cheekL=G(v('cheekSquint'+sL));T.cheekR=G(v('cheekSquint'+sR));
+  T.sneerL=G(v('noseSneer'+sL));T.sneerR=G(v('noseSneer'+sR));
+  const B=base||{dx:0,pr:latest.pr,rr:0}, sg=mirror?-1:1;
+  T.yaw=clamp(sg*(latest.dx-B.dx)*110*hg,-40,40);
+  T.pitch=clamp((latest.pr-B.pr)*160*hg,-28,28);
+  T.roll=clamp(sg*(latest.rr-B.rr)*hg,-35,35);
+}
+
+function loop(now){
+  if(running&&landmarker){try{track(now)}catch(e){}fromTracking()}else demo(now);
+  const sm=running?+$('smooth').value:0.82, k=1-sm;
+  for(const key of KEYS){
+    // blinks stay snappy even with heavy smoothing
+    const kk=key.startsWith('blink')?Math.max(k,0.6):k;
+    P[key]+=(T[key]-P[key])*kk;
+  }
+  render();
+  if(++frame%3===0){meters();$('mood').textContent=running?(latest?mood():'Looking for your face…'):'Idle demo'}
+  requestAnimationFrame(loop);
+}
+
+$('start').addEventListener('click',start);
+document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>applyChar(b.dataset.c)));
+{let saved='juni';try{saved=localStorage.getItem('faceMirrorChar')||'juni'}catch(e){}applyChar(saved)}
+$('neutral').addEventListener('click',()=>{if(latest){base={dx:latest.dx,pr:latest.pr,rr:latest.rr};setStatus('Neutral pose saved.')}});
+$('mirror').addEventListener('change',e=>{mirror=e.target.checked});
+for(const id of['smooth','gain','headGain']){const i=$(id),o=$(id+'O');i.addEventListener('input',()=>o.textContent=(+i.value).toFixed(2))}
+if(!navigator.mediaDevices?.getUserMedia){setStatus('This browser cannot use the camera here. Open this file in Chrome, Edge or Firefox on a computer with a webcam.',true);$('start').disabled=true}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
