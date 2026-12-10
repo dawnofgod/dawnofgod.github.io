@@ -32,6 +32,15 @@ aside{display:grid;gap:16px;align-content:start}
 .cam canvas{width:100%;height:100%;display:block}
 .cam p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;margin:0;color:var(--mute);font-size:14px}
 #vid{display:none}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#3a2d70,#17122a 70%);transition:opacity .5s,visibility .5s}
+#splash.done{opacity:0;visibility:hidden}
+#splash .in{display:grid;justify-items:center;gap:14px;text-align:center;padding:24px;width:min(360px,90vw)}
+#splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 10px 40px #0008;animation:pulse 1.6s ease-in-out infinite}
+#splash b{font:700 30px Rubik,sans-serif}
+#splash .bar{width:100%;height:8px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+#splash .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--acc));border-radius:9px;transition:width .25s}
+#splash small{color:var(--mute);font-size:14px;min-height:1.5em}
+@keyframes pulse{50%{transform:scale(1.06)}}
 a.btn{display:inline-flex;align-items:center;justify-content:center;font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#2d2550;color:var(--ink);text-decoration:none}
 button.rec{background:#e5384b;border-color:#e5384b;color:#fff}
 #recOut video{width:100%;border-radius:12px;background:#000;margin-top:10px;max-height:60vh}
@@ -60,6 +69,12 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-live="polite"><div class="in">
+  <img src="/assets/img/apps/face-mirror-icon-192.png" alt="" onerror="this.style.display='none'">
+  <b>Face Mirror</b>
+  <div class="bar"><i id="spBar"></i></div>
+  <small id="spTxt">Starting up…</small>
+</div></div>
 <header>
   <h1>Face mirror<small><span id="cname">Juni</span> copies your expressions live from your webcam. Everything runs in your browser; no video leaves your computer.</small></h1>
   <div class="row"><div class="pick" role="group" aria-label="Character"><button data-c="juni" aria-pressed="true">Juni</button><button data-c="kai" aria-pressed="false">Kai</button></div><button id="start" class="go">Start camera</button><button id="neutral" disabled>Set neutral pose</button></div>
@@ -338,6 +353,35 @@ let landmarker=null,running=false,lastVT=-1,latest=null,base=null,calib=[],mirro
 const vid=$('vid'),cv=$('cv'),cx=cv.getContext('2d');
 const setStatus=(m,err)=>{const s=$('status');s.textContent=m;s.classList.toggle('err',!!err)};
 
+let modelP=null,spStage=0;
+function loadModel(){
+  if(modelP)return modelP;
+  modelP=(async()=>{
+    spStage=1;
+    const {FilesetResolver,FaceLandmarker}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs');
+    spStage=2;
+    const files=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm');
+    spStage=3;
+    const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
+    let lm;try{lm=await FaceLandmarker.createFromOptions(files,opts('GPU'))}catch(e){lm=await FaceLandmarker.createFromOptions(files,opts('CPU'))}
+    spStage=4;return lm;
+  })();
+  modelP.catch(()=>{modelP=null});
+  return modelP;
+}
+// loading screen: preloads the real tracker; at least 2.5 s, at most 8 s
+{
+  const STEPS=['Starting up…','Loading face tracker…','Preparing the engine…','Loading the face model…','Ready'];
+  const t0=performance.now(),minT=matchMedia('(prefers-reduced-motion: reduce)').matches?600:2500;
+  let ready=false;loadModel().then(m=>{landmarker=landmarker||m;ready=true},()=>{ready=true});
+  const tick=()=>{
+    const el=performance.now()-t0,shown=Math.min(spStage,Math.floor(el/minT*4));
+    const pct=ready&&el>=minT?100:Math.min(94,el/minT*70+spStage*6);
+    $('spBar').style.width=pct.toFixed(0)+'%';$('spTxt').textContent=STEPS[ready&&el>=minT?4:Math.max(0,shown)];
+    if((ready&&el>=minT)||el>8000){setTimeout(()=>$('splash').classList.add('done'),350);return}
+    setTimeout(tick,120);
+  };tick();
+}
 async function start(){
   const btn=$('start');btn.disabled=true;
   try{
@@ -345,14 +389,7 @@ async function start(){
     const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
     vid.srcObject=stream;await vid.play();
     $('camMsg').textContent='';
-    if(!landmarker){
-      setStatus('Loading the face tracking model…');
-      const {FilesetResolver,FaceLandmarker}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs');
-      const files=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm');
-      const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
-      try{landmarker=await FaceLandmarker.createFromOptions(files,opts('GPU'))}
-      catch(e){landmarker=await FaceLandmarker.createFromOptions(files,opts('CPU'))}
-    }
+    if(!landmarker){setStatus('Loading the face tracking model…');landmarker=await loadModel()}
     running=true;calib=[];base=null;
     $('neutral').disabled=false;btn.textContent='Camera on';
     setStatus(`Tracking. Hold a relaxed face for a second so ${C.name} can learn your neutral pose.`);
