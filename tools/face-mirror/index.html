@@ -31,7 +31,10 @@ aside{display:grid;gap:16px;align-content:start}
 .cam{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#0d0a18}
 .cam canvas{width:100%;height:100%;display:block}
 .cam p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;margin:0;color:var(--mute);font-size:14px}
-video{display:none}
+#vid{display:none}
+a.btn{display:inline-flex;align-items:center;justify-content:center;font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#2d2550;color:var(--ink);text-decoration:none}
+button.rec{background:#e5384b;border-color:#e5384b;color:#fff}
+#recOut video{width:100%;border-radius:12px;background:#000;margin-top:10px;max-height:60vh}
 .pick{display:flex;gap:6px;background:#2d2550;border:1px solid var(--line);border-radius:14px;padding:4px}
 .pick button{border:0;background:transparent;min-height:40px}
 .pick button[aria-pressed=true]{background:var(--teal);color:#062a27}
@@ -158,6 +161,14 @@ input[type=range]{width:100%;accent-color:var(--acc)}
       <label>Smoothing<input type="range" id="smooth" min="0" max="0.9" step="0.05" value="0.5"><output id="smoothO">0.50</output></label>
       <label>Expression boost<input type="range" id="gain" min="0.6" max="2" step="0.05" value="1.25"><output id="gainO">1.25</output></label>
       <label>Head motion<input type="range" id="headGain" min="0" max="1.6" step="0.05" value="1"><output id="headGainO">1.00</output></label>
+    </div>
+    <div class="card">
+      <h2>Record</h2>
+      <div class="sw"><input type="checkbox" id="recCam" checked><label for="recCam" style="display:block;min-height:0;color:var(--ink);font-size:15px">Show my camera in the corner</label></div>
+      <div class="sw"><input type="checkbox" id="recMic" checked><label for="recMic" style="display:block;min-height:0;color:var(--ink);font-size:15px">Record my voice (microphone)</label></div>
+      <div class="row"><button id="recBtn" class="go">Record video</button><button id="scrBtn">Record whole screen</button></div>
+      <div class="status" id="recStatus">Record video saves the character (and your camera) with your voice. Works on computers and phones.</div>
+      <div id="recOut" hidden><video id="recVid" controls playsinline></video><div class="row" style="margin-top:10px"><a id="recDl" class="btn" href="#">Download video</a><button id="recShare" hidden>Share</button></div></div>
     </div>
     <div class="card">
       <h2>Live expression readout</h2>
@@ -418,9 +429,88 @@ function loop(now){
     P[key]+=(T[key]-P[key])*kk;
   }
   render();
+  if(rec&&recMode==='panel'){rasterize();drawRec()}
   if(++frame%3===0){meters();$('mood').textContent=running?(latest?mood():'Looking for your face…'):'Idle demo'}
   requestAnimationFrame(loop);
 }
+
+// ---------- recording ----------
+const rc=document.createElement('canvas');rc.width=720;rc.height=960;const rx=rc.getContext('2d');
+let rec=null,recChunks=[],recStreams=[],recAC=null,recT0=0,recTimer=0,svgImg=null,rasterBusy=false,recMode='';
+const SVG_CSS='svg.male .f-only,svg.female .m-only{display:none}';
+function rasterize(){
+  if(rasterBusy)return;rasterBusy=true;
+  let s=new XMLSerializer().serializeToString($('svg'));
+  s=s.replace(/^<svg([^>]*)>/,(m,a)=>`<svg${a} width="1040" height="1280"><style>${SVG_CSS}</style>`);
+  const img=new Image();img.onload=()=>{svgImg=img;rasterBusy=false};img.onerror=()=>{rasterBusy=false};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+function rr(x,y,w,h,r){rx.beginPath();rx.moveTo(x+r,y);rx.arcTo(x+w,y,x+w,y+h,r);rx.arcTo(x+w,y+h,x,y+h,r);rx.arcTo(x,y+h,x,y,r);rx.arcTo(x,y,x+w,y,r);rx.closePath()}
+function drawRec(){
+  const g=rx.createRadialGradient(360,380,0,360,380,720);g.addColorStop(0,'#4a3a86');g.addColorStop(.55,'#2a2152');g.addColorStop(1,'#1b1535');
+  rx.fillStyle=g;rx.fillRect(0,0,720,960);
+  if(svgImg)rx.drawImage(svgImg,0,74,720,886);
+  rx.fillStyle='#ffffffcc';rx.font='600 26px Rubik, sans-serif';rx.fillText($('mood').textContent,28,52);
+  rx.fillStyle='#ffffff88';rx.font='18px Inter, sans-serif';rx.textAlign='right';rx.fillText('Face Mirror',692,50);rx.textAlign='left';
+  if($('recCam').checked&&running&&vid.readyState>=2){
+    const w=220,h=Math.round(w*vid.videoHeight/vid.videoWidth)||165,x=720-w-24,y=960-h-24;
+    rx.save();rr(x,y,w,h,16);rx.clip();
+    if(mirror){rx.translate(x+w,y);rx.scale(-1,1);rx.drawImage(vid,0,0,w,h)}else rx.drawImage(vid,x,y,w,h);
+    rx.restore();rx.strokeStyle='#ffffffaa';rx.lineWidth=3;rr(x,y,w,h,16);rx.stroke();
+  }
+}
+const pickMime=()=>window.MediaRecorder?['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'':'';
+const recMsg=(m,err)=>{const s=$('recStatus');s.textContent=m;s.classList.toggle('err',!!err)};
+async function beginRec(mode){
+  recChunks=[];recStreams=[];recMode=mode;$('recOut').hidden=true;
+  try{
+    let tracks=[];
+    const wantMic=$('recMic').checked;
+    if(mode==='panel'){
+      rasterize();drawRec();
+      tracks=[...rc.captureStream(30).getVideoTracks()];
+      if(wantMic){const a=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});recStreams.push(a);tracks.push(...a.getAudioTracks())}
+    }else{
+      const d=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});recStreams.push(d);
+      tracks=[...d.getVideoTracks()];
+      d.getVideoTracks()[0].addEventListener('ended',()=>stopRec());
+      const srcs=[d];
+      if(wantMic){try{const a=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});recStreams.push(a);srcs.push(a)}catch(e){}}
+      const withAudio=srcs.filter(st=>st.getAudioTracks().length);
+      if(withAudio.length){recAC=new AudioContext();const dest=recAC.createMediaStreamDestination();withAudio.forEach(st=>recAC.createMediaStreamSource(st).connect(dest));tracks.push(...dest.stream.getAudioTracks())}
+    }
+    const mime=pickMime();
+    rec=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:5e6}:undefined);
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+    rec.onstop=finishRec;rec.start(1000);recT0=Date.now();
+    const b=mode==='panel'?$('recBtn'):$('scrBtn');b.textContent='Stop recording';b.className='rec';
+    (mode==='panel'?$('scrBtn'):$('recBtn')).disabled=true;
+    recTimer=setInterval(()=>{const t=Math.round((Date.now()-recT0)/1000);recMsg(`Recording ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}. Press Stop recording when you're done.`)},500);
+  }catch(e){
+    recStreams.forEach(st=>st.getTracks().forEach(t=>t.stop()));rec=null;
+    recMsg(e&&e.name==='NotAllowedError'?'Permission was refused, so nothing was recorded. Allow it in your browser and try again.':'Could not start recording: '+(e&&e.message||e),true);
+  }
+}
+function stopRec(){if(rec&&rec.state!=='inactive')rec.stop()}
+function finishRec(){
+  clearInterval(recTimer);
+  recStreams.forEach(st=>st.getTracks().forEach(t=>t.stop()));recStreams=[];
+  if(recAC){recAC.close();recAC=null}
+  const type=(rec&&rec.mimeType)||'video/webm',ext=type.includes('mp4')?'mp4':'webm';rec=null;
+  const blob=new Blob(recChunks,{type}),url=URL.createObjectURL(blob);
+  const d=new Date(),name=`face-mirror-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.${ext}`;
+  $('recVid').src=url;$('recDl').href=url;$('recDl').download=name;$('recOut').hidden=false;
+  const file=new File([blob],name,{type});
+  const sh=$('recShare');sh.hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));
+  sh.onclick=()=>navigator.share({files:[file],title:'Face Mirror'}).catch(()=>{});
+  recMsg(`Done: ${(blob.size/1048576).toFixed(1)} MB ${ext.toUpperCase()} video. Play it below, then download${sh.hidden?'':' or share'} it.`);
+  $('recBtn').textContent='Record video';$('recBtn').className='go';$('scrBtn').textContent='Record whole screen';$('scrBtn').className='';
+  $('recBtn').disabled=false;$('scrBtn').disabled=false;
+}
+$('recBtn').addEventListener('click',()=>rec?stopRec():beginRec('panel'));
+$('scrBtn').addEventListener('click',()=>rec?stopRec():beginRec('screen'));
+if(!navigator.mediaDevices?.getDisplayMedia||/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent))$('scrBtn').hidden=true;
+if(!window.MediaRecorder||!rc.captureStream){$('recBtn').disabled=true;$('scrBtn').hidden=true;recMsg('This browser cannot record video. Try Chrome, Edge, Firefox or a recent Safari.',true)}
 
 $('start').addEventListener('click',start);
 document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>applyChar(b.dataset.c)));
