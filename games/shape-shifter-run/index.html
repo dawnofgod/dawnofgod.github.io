@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Shape Shifter Run</title>
-<meta name="claude:search" content="An endless runner game where you switch between a circle, a square and a triangle to fit through matching holes in walls rushing toward you. Swipe or use arrow keys to change lanes, tap shape buttons or press 1 2 3 to shift. Neon sunset road, rising speed, combos, clutch bonuses, fever mode and a saved high score. Opens with a short story intro. Works offline on phone and PC.">
+<meta name="claude:search" content="An endless runner game where you switch between a circle, a square and a triangle to fit through matching holes in walls rushing toward you. Swipe or use arrow keys to change lanes, tap shape buttons or press 1 2 3 to shift. Neon sunset road, rising speed, combos, clutch bonuses, fever mode and a saved high score. Opens with an animated logo intro. Works offline on phone and PC.">
 <meta name="theme-color" content="#1d0714">
 <style>
 :root{color-scheme:dark;--c0:#ffd23f;--c1:#3ee6d0;--c2:#9dff5c;--ink:#fff3f6;--pink:#ff5f8f;--bg:#1d0714}
@@ -65,7 +65,16 @@ kbd{font:inherit;font-weight:700;background:#fff2;border-radius:6px;padding:0 6p
 @keyframes mo{0%,30%{opacity:1;transform:scale(1)}33%,100%{opacity:0;transform:scale(.6)}}
 .sc h1{font-size:clamp(44px,12vw,84px)}
 .skip{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;font-size:14px;opacity:.55}
-@media (prefers-reduced-motion:reduce){.row svg,.morph svg,.sc.in .wall,.sc.in.shk{animation:none}.wall{transform:none}.morph svg:first-child{opacity:1}}
+.logo{width:130px;height:130px;border-radius:34px;display:grid;place-items:center;background:#ffffff10;border:3px solid var(--pink);box-shadow:0 0 50px -6px var(--pink);transform:scale(0) rotate(-180deg)}
+.logo .morph{width:76px;height:76px}
+.sc.in .logo{animation:lgin .8s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes lgin{to{transform:scale(1) rotate(0)}}
+.lg h1 span{opacity:0;transform:translateY(-60px)}
+.sc.in h1 span{animation:drop .5s cubic-bezier(.3,1.5,.5,1) forwards,bob 1.6s 1.6s ease-in-out infinite}
+.sc.in h1 span:nth-child(1){animation-delay:.7s,1.6s}.sc.in h1 span:nth-child(2){animation-delay:.85s,1.8s}.sc.in h1 span:nth-child(3){animation-delay:1s,2s}
+@keyframes drop{to{opacity:1;transform:translateY(0)}}
+.lg .by{opacity:0;transition:opacity .6s 1.5s}.sc.in .by{opacity:1}
+@media (prefers-reduced-motion:reduce){.logo,.lg h1 span{transform:none;opacity:1}.row svg,.morph svg,.sc.in .wall,.sc.in.shk{animation:none}.wall{transform:none}.morph svg:first-child{opacity:1}}
 @media (prefers-reduced-motion:reduce){h1 span,#nb{animation:none}}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -84,11 +93,7 @@ kbd{font:inherit;font-weight:700;background:#fff2;border-radius:6px;padding:0 6p
   <button class="b mv" data-a="r" aria-label="Move right" style="color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button>
 </div>
 <div id="intro" role="button" aria-label="Skip intro">
-  <div class="sc"><div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5" fill="#3ee6d0"/></svg><svg viewBox="0 0 24 24"><path d="M12 2 23 21H1z" fill="#9dff5c"/></svg></div><p>In the World of Shapes, every shape roamed the endless roads freely.</p></div>
-  <div class="sc shk"><div class="wall"></div><p>Then the <em>Wall Builders</em> came, and sealed every road with walls.</p></div>
-  <div class="sc"><div class="morph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5" fill="#3ee6d0"/></svg><svg viewBox="0 0 24 24"><path d="M12 2 23 21H1z" fill="#9dff5c"/></svg></div><p>But one hero was born who could change its shape at will.</p></div>
-  <div class="sc"><p style="font-size:clamp(30px,9vw,54px)">Become the hole.<br><em>Break every wall.</em></p></div>
-  <div class="sc"><h1><span style="color:var(--c0)">Shape</span> <span style="color:var(--c1)">Shifter</span> <span style="color:var(--c2)">Run</span></h1><p class="by" style="font-size:18px">Made by Arun Poudel</p></div>
+  <div class="sc lg"><div class="logo"><div class="morph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5" fill="#3ee6d0"/></svg><svg viewBox="0 0 24 24"><path d="M12 2 23 21H1z" fill="#9dff5c"/></svg></div></div><h1><span style="color:var(--c0)">Shape</span> <span style="color:var(--c1)">Shifter</span> <span style="color:var(--c2)">Run</span></h1><p class="by" style="font-size:18px">Made by Arun Poudel</p></div>
   <div class="skip">Tap to skip</div>
 </div>
 <div class="ov" id="menu" hidden>
@@ -372,12 +377,12 @@ C.addEventListener('pointermove',e=>{if(!sw||state!=='play')return;const dx=e.cl
 addEventListener('pointerup',()=>sw=null);addEventListener('pointercancel',()=>sw=null);
 
 /* ---------- intro ---------- */
-{const sc=[...document.querySelectorAll('#intro .sc')],dur=[2800,2900,2800,2200,2600];let i=-1,tm=0,done=false;
+{const sc=[...document.querySelectorAll('#intro .sc')],dur=[3800];let i=-1,tm=0,done=false;
  const end=()=>{if(done)return;done=true;clearTimeout(tm);$('intro').hidden=true;$('menu').hidden=false;$('play').focus({preventScroll:true})};
  const nx=()=>{if(i>=0)sc[i].classList.remove('in');i++;if(i>=sc.length)return end();sc[i].classList.add('in');tm=setTimeout(nx,dur[i])};
  $('intro').addEventListener('pointerdown',e=>{e.stopPropagation();end()});
  addEventListener('keydown',e=>{if(!done){e.preventDefault();e.stopImmediatePropagation();end()}},true);
- tm=setTimeout(nx,300);}
+ tm=setTimeout(nx,150);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 }
 </script>
