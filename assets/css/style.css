@@ -719,3 +719,9 @@ html.promo-open { overflow: hidden; }
 .promo-more { display: inline-block; margin-top: 14px; color: #a8a8a0; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 .promo-more:hover { color: var(--y); }
 @media (prefers-reduced-motion: reduce) { .promo, .promo-card { transition: none; } }
+.game-card .app-card-top img { border-radius: 20px; }
+@media (max-width: 600px) {
+  .app-grid { display: flex !important; flex-wrap: nowrap; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; margin: 0 -18px; padding: 4px 18px 14px; scroll-padding-inline: 18px; scrollbar-width: none; }
+  .app-grid::-webkit-scrollbar { display: none; }
+  .app-card { flex: 0 0 84%; scroll-snap-align: start; }
+}

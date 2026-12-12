@@ -130,7 +130,7 @@
 
 
   /* Phone: "Swipe" hint above each slider */
-  $$('.cards, .work-grid, .tl-grid, .steps').forEach(function (g) {
+  $$('.cards, .work-grid, .tl-grid, .steps, .app-grid').forEach(function (g) {
     var h = document.createElement('p'); h.className = 'swipe-hint'; h.setAttribute('aria-hidden', 'true');
     h.innerHTML = 'Swipe <svg class="ic"><use href="#i-arrow"/></svg>';
     g.parentNode.insertBefore(h, g);
