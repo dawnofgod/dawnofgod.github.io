@@ -4,6 +4,13 @@
 <title>Shape Shifter Run</title>
 <meta name="claude:search" content="An endless runner game where you switch between a circle, a square and a triangle to fit through matching holes in walls rushing toward you. Swipe or use arrow keys to change lanes, tap shape buttons or press 1 2 3 to shift. Neon sunset road, rising speed, combos, clutch bonuses, fever mode and a saved high score. Opens with an animated logo intro. Has a menu with a local leaderboard and settings to play your own songs from your phone while you run. Works offline on phone and PC.">
 <meta name="theme-color" content="#1d0714">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shape Run">
 <style>
 :root{color-scheme:dark;--c0:#ffd23f;--c1:#3ee6d0;--c2:#9dff5c;--ink:#fff3f6;--pink:#ff5f8f;--bg:#1d0714}
 *{box-sizing:border-box;margin:0;min-width:0}
@@ -486,6 +493,7 @@ addEventListener('pointerup',()=>sw=null);addEventListener('pointercancel',()=>s
  $('intro').addEventListener('pointerdown',e=>{e.stopPropagation();end()});
  addEventListener('keydown',e=>{if(!done){e.preventDefault();e.stopImmediatePropagation();end()}},true);
  tm=setTimeout(nx,150);}
+if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 }
 </script>
