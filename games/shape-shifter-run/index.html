@@ -282,10 +282,10 @@ function judge(w){
     why=h?`You were a ${NM[pl.shape]}, the hole was a ${NM[h.t]}.`:'No hole in that lane. Swipe to the open one.';
     const[x,y,s]=ppos();
     for(let i=0;i<40;i++)shards.push({x:pl.x+(Math.random()-.5)*.8,y:HY+(Math.random()-.5)*.8,z:-.1,vx:(Math.random()-.5)*9,vy:Math.random()*7,vz:-Math.random()*6,s:.08+Math.random()*.14,r:Math.random()*6,vr:(Math.random()-.5)*20,life:2.5,c:COL[pl.shape]});
-    sfx.crash();if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
+    sfx.crash();if(mineOn())songEl.pause();if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
   }
 }
-function start(){au();reset();state='play';paused=false;$('menu').hidden=$('over').hidden=$('pause').hidden=$('lb').hidden=$('set').hidden=true;if(mineOn()&&songWant&&songEl.paused)playSong(si);mpUI();$('hud').hidden=false;$('bar').hidden=false;nt=0;step=0;hud();updBar()}
+function start(){au();reset();state='play';paused=false;$('menu').hidden=$('over').hidden=$('pause').hidden=$('lb').hidden=$('set').hidden=true;if(mineOn()&&songWant){try{songEl.currentTime=0}catch(e){}playSong(si)}mpUI();$('hud').hidden=false;$('bar').hidden=false;nt=0;step=0;hud();updBar()}
 function gameOver(){
   state='over';const nb=score>best;if(nb){best=score;try{localStorage.setItem('ssr_best',best)}catch(e){}}
   $('fs').textContent=score;$('ob').textContent=best;$('nb').hidden=!nb||score===0;$('why').textContent=why;
