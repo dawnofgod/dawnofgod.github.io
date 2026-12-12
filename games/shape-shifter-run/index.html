@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Shape Shifter Run</title>
-<meta name="claude:search" content="An endless runner game where you switch between a circle, a square and a triangle to fit through matching holes in walls rushing toward you. Swipe or use arrow keys to change lanes, tap shape buttons or press 1 2 3 to shift. Neon sunset road, rising speed, combos, clutch bonuses, fever mode and a saved high score. Works offline on phone and PC.">
+<meta name="claude:search" content="An endless runner game where you switch between a circle, a square and a triangle to fit through matching holes in walls rushing toward you. Swipe or use arrow keys to change lanes, tap shape buttons or press 1 2 3 to shift. Neon sunset road, rising speed, combos, clutch bonuses, fever mode and a saved high score. Opens with a short story intro. Works offline on phone and PC.">
 <meta name="theme-color" content="#1d0714">
 <style>
 :root{color-scheme:dark;--c0:#ffd23f;--c1:#3ee6d0;--c2:#9dff5c;--ink:#fff3f6;--pink:#ff5f8f;--bg:#1d0714}
@@ -17,12 +17,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;cursor:pointer}
 .ic{pointer-events:auto;width:44px;height:44px;border-radius:14px;border:2px solid #fff3;background:#0004;display:grid;place-items:center;padding:0}
 .ic svg{width:22px;height:22px}
-#bar{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:center;gap:8px;padding:10px 8px calc(12px + env(safe-area-inset-bottom))}
-@media (pointer:coarse){#bar{display:flex}.keys{display:none}}
+#bar{position:fixed;left:0;right:0;bottom:0;display:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+@media (pointer:coarse){#bar{display:grid}.keys{display:none}}
 @media (pointer:fine){.touch{display:none}}
-.b{flex:0 1 66px;height:66px;border-radius:20px;border:2px solid #fff3;background:#0005;display:grid;place-items:center;touch-action:none;padding:0;transition:transform .08s,background .15s,border-color .15s}
+.b{grid-column:span 2;height:64px;border-radius:20px;border:2px solid #fff3;background:#0005;display:grid;place-items:center;touch-action:none;padding:0;transition:transform .08s,background .15s,border-color .15s}
+.b.mv{grid-column:span 3;height:72px;background:#ffffff12}
 .b svg{width:34px;height:34px}
-.b:active{transform:scale(.92)}
+.b:active{transform:scale(.94)}
 .b.on{border-color:currentColor;background:#fff2;box-shadow:0 0 18px -2px currentColor}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;background:radial-gradient(circle at 50% 40%,#1d071488,#1d0714f2 70%);padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
 .ov[hidden],#bar[hidden],#hud[hidden]{display:none}
@@ -32,6 +33,7 @@ h1 span:nth-child(2){animation-delay:.2s}h1 span:nth-child(3){animation-delay:.4
 h2{font-size:44px;font-weight:900;line-height:1.05}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
 .tag{font-size:18px;opacity:.9}
+.by{font-size:16px;font-weight:700;color:var(--pink);margin-top:-8px}
 .how{display:grid;gap:8px;font-size:16px;max-width:420px;background:#0005;border-radius:18px;padding:14px 18px;text-align:left;line-height:1.4}
 .how b{color:var(--c0)}
 kbd{font:inherit;font-weight:700;background:#fff2;border-radius:6px;padding:0 6px;border-bottom:2px solid #fff3}
@@ -42,6 +44,28 @@ kbd{font:inherit;font-weight:700;background:#fff2;border-radius:6px;padding:0 6p
 #nb{font-weight:900;font-size:20px;color:var(--c2);animation:bob .7s ease-in-out infinite}
 #why{font-size:17px;opacity:.9;max-width:320px}
 .small{font-size:15px;opacity:.75}
+#intro{position:fixed;inset:0;background:#12040d;display:grid;place-items:center;text-align:center;padding:24px;z-index:5;cursor:pointer}
+#intro[hidden]{display:none}
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;opacity:0;transform:scale(.94);transition:opacity .6s,transform 2.4s ease-out}
+.sc.in{opacity:1;transform:scale(1)}
+.sc p{font-size:clamp(22px,6vw,34px);font-weight:800;line-height:1.25;max-width:560px}
+.sc p em{font-style:normal;color:var(--pink)}
+.row{display:flex;gap:22px;align-items:flex-end}
+.row svg{width:64px;height:64px;animation:hop 1s ease-in-out infinite}
+.row svg:nth-child(2){animation-delay:.15s}.row svg:nth-child(3){animation-delay:.3s}
+@keyframes hop{50%{transform:translateY(-18px)}}
+.wall{width:min(70vw,320px);height:150px;background:#46102e;border:4px solid var(--pink);border-radius:6px;transform:translateY(-120vh);background-image:repeating-linear-gradient(0deg,transparent 0 26px,#ff5f8f33 26px 29px)}
+.sc.in .wall{animation:slam .55s .3s cubic-bezier(.6,0,1,.6) forwards}
+@keyframes slam{to{transform:translateY(0)}}
+.sc.in.shk{animation:shk .35s .85s}
+@keyframes shk{25%{translate:-8px 4px}50%{translate:7px -5px}75%{translate:-4px 3px}}
+.morph{position:relative;width:110px;height:110px}
+.morph svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:mo 1.5s infinite}
+.morph svg:nth-child(2){animation-delay:.5s}.morph svg:nth-child(3){animation-delay:1s}
+@keyframes mo{0%,30%{opacity:1;transform:scale(1)}33%,100%{opacity:0;transform:scale(.6)}}
+.sc h1{font-size:clamp(44px,12vw,84px)}
+.skip{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;font-size:14px;opacity:.55}
+@media (prefers-reduced-motion:reduce){.row svg,.morph svg,.sc.in .wall,.sc.in.shk{animation:none}.wall{transform:none}.morph svg:first-child{opacity:1}}
 @media (prefers-reduced-motion:reduce){h1 span,#nb{animation:none}}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -53,14 +77,23 @@ kbd{font:inherit;font-weight:700;background:#fff2;border-radius:6px;padding:0 6p
   </div>
 </div>
 <div id="bar" hidden>
-  <button class="b" data-a="l" aria-label="Move left" style="color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button>
   <button class="b" data-a="0" aria-label="Circle" style="color:var(--c0)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd23f"/></svg></button>
   <button class="b" data-a="1" aria-label="Square" style="color:var(--c1)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5" fill="#3ee6d0"/></svg></button>
   <button class="b" data-a="2" aria-label="Triangle" style="color:var(--c2)"><svg viewBox="0 0 24 24"><path d="M12 2.5 22.5 20.5h-21z" fill="#9dff5c" stroke-linejoin="round"/></svg></button>
-  <button class="b" data-a="r" aria-label="Move right" style="color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button>
+  <button class="b mv" data-a="l" aria-label="Move left" style="color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button>
+  <button class="b mv" data-a="r" aria-label="Move right" style="color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button>
 </div>
-<div class="ov" id="menu">
+<div id="intro" role="button" aria-label="Skip intro">
+  <div class="sc"><div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5" fill="#3ee6d0"/></svg><svg viewBox="0 0 24 24"><path d="M12 2 23 21H1z" fill="#9dff5c"/></svg></div><p>In the World of Shapes, every shape roamed the endless roads freely.</p></div>
+  <div class="sc shk"><div class="wall"></div><p>Then the <em>Wall Builders</em> came, and sealed every road with walls.</p></div>
+  <div class="sc"><div class="morph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5" fill="#3ee6d0"/></svg><svg viewBox="0 0 24 24"><path d="M12 2 23 21H1z" fill="#9dff5c"/></svg></div><p>But one hero was born who could change its shape at will.</p></div>
+  <div class="sc"><p style="font-size:clamp(30px,9vw,54px)">Become the hole.<br><em>Break every wall.</em></p></div>
+  <div class="sc"><h1><span style="color:var(--c0)">Shape</span> <span style="color:var(--c1)">Shifter</span> <span style="color:var(--c2)">Run</span></h1><p class="by" style="font-size:18px">Made by Arun Poudel</p></div>
+  <div class="skip">Tap to skip</div>
+</div>
+<div class="ov" id="menu" hidden>
   <h1><span style="color:var(--c0)">Shape</span> <span style="color:var(--c1)">Shifter</span> <span style="color:var(--c2)">Run</span></h1>
+  <p class="by">Made by Arun Poudel</p>
   <p class="tag">Become the hole. Smash through every wall.</p>
   <div class="how">
     <div><b>Shift shape</b> <span class="touch">with the shape buttons</span><span class="keys">with <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or <kbd>Space</kbd></span></div>
@@ -90,7 +123,7 @@ const COL=['#ffd23f','#3ee6d0','#9dff5c'],NM=['circle','square','triangle'];
 const LX=[-1.5,0,1.5],CAMZ=4.5,CAMY=1.9,HY=.78,HR=.66,PR=.46,WW=3.1,WH=2.5,SPZ=72;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W,H,DPR,F,HZ,CX;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;C.width=W*DPR|0;C.height=H*DPR|0;F=Math.min(H*.95,W*1.6);HZ=H*.4;CX=W/2}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;C.width=W*DPR|0;C.height=H*DPR|0;F=Math.min(H*.95,W*1.6);HZ=H*(matchMedia('(pointer:coarse)').matches?.34:.4);CX=W/2}
 addEventListener('resize',resize);resize();
 const MT=[];for(let i=0;i<72;i++)MT.push(.35+.65*Math.abs(Math.sin(i*1.7)*Math.cos(i*.53))+(i%3?0:.15));
 let best=0,muted=false;
@@ -337,6 +370,14 @@ C.addEventListener('pointermove',e=>{if(!sw||state!=='play')return;const dx=e.cl
   if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)){lane(dx>0?1:-1);sw={x:e.clientX,y:e.clientY}}
   else if(dy<-36&&Math.abs(dy)>Math.abs(dx)){setShape((pl.shape+1)%3);sw={x:e.clientX,y:e.clientY}}});
 addEventListener('pointerup',()=>sw=null);addEventListener('pointercancel',()=>sw=null);
+
+/* ---------- intro ---------- */
+{const sc=[...document.querySelectorAll('#intro .sc')],dur=[2800,2900,2800,2200,2600];let i=-1,tm=0,done=false;
+ const end=()=>{if(done)return;done=true;clearTimeout(tm);$('intro').hidden=true;$('menu').hidden=false;$('play').focus({preventScroll:true})};
+ const nx=()=>{if(i>=0)sc[i].classList.remove('in');i++;if(i>=sc.length)return end();sc[i].classList.add('in');tm=setTimeout(nx,dur[i])};
+ $('intro').addEventListener('pointerdown',e=>{e.stopPropagation();end()});
+ addEventListener('keydown',e=>{if(!done){e.preventDefault();e.stopImmediatePropagation();end()}},true);
+ tm=setTimeout(nx,300);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 }
 </script>
