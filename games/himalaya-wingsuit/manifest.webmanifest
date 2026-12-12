@@ -1,0 +1,19 @@
+{
+  "name": "Himalaya Wingsuit",
+  "short_name": "Wingsuit",
+  "description": "Fly a wingsuit through Himalayan canyons in 3D. Made by Arun Poudel.",
+  "id": "/games/himalaya-wingsuit/",
+  "start_url": "/games/himalaya-wingsuit/",
+  "scope": "/games/himalaya-wingsuit/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#0d1b3a",
+  "theme_color": "#0d1b3a",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
