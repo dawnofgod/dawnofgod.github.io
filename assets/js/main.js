@@ -203,16 +203,6 @@
     }
 
 
-    // Snow resting on the yellow words of the main heading
-    $$('.hero h1 .hl, .page-hero h1 .hl').forEach(function (hl) {
-      var words = hl.textContent.split(/(\s+)/);
-      hl.textContent = '';
-      words.forEach(function (w) {
-        if (!w.trim()) { hl.appendChild(document.createTextNode(w)); return; }
-        var sp = document.createElement('span'); sp.className = 'snowcap'; sp.textContent = w; hl.appendChild(sp);
-      });
-    });
-
     // Tools page: every app and game becomes a Christmas gift
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var colors = ['#d62828', '#1f8a4c', '#2b59c3', '#7b2cbf', '#0f9d9a', '#e0457b', '#c0392b'];
