@@ -3,14 +3,17 @@
 // or whenever it is started by hand. It finds last month's #1 player, saves them in winners/{month},
 // renders their post and story on the live winner page, and emails both pictures to the winner.
 //
-// Secrets: FIREBASE_SERVICE_ACCOUNT (service account JSON), GMAIL_APP_PASSWORD.
+// Secrets: FIREBASE_SERVICE_ACCOUNT (service account JSON), GMAIL_APP_PASSWORD (app password of arunpoudeldm@gmail.com).
 // Inputs (manual runs): MONTH=202612 to pick a month, TEST_TO=email to send only a test copy there.
 import fs from 'node:fs';
 import admin from 'firebase-admin';
 import nodemailer from 'nodemailer';
 import { chromium } from 'playwright';
 
-const GMAIL = 'arunpoudel9957@gmail.com';
+const GMAIL = 'arunpoudeldm@gmail.com';          // Gmail account that sends (SMTP login)
+const FROM = 'Arun Poudel <hello@arunpoudel10.com.np>'; // "Send mail as" address in that Gmail
+const REPLY = 'hello@arunpoudel10.com.np';
+const COPY = 'arunpoudel9957@gmail.com';          // Arun gets a copy of every email
 const SITE = 'https://www.arunpoudel10.com.np/games/gravity-yeti';
 const NPT = 345 * 60000;
 const manual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
@@ -70,7 +73,7 @@ for (const w of list) {
   const em = w.demo ? null : await db.doc('emails/' + w.uid).get();
   const to = testTo || (em && em.exists ? em.data().email : '');
   if (!to) {
-    await mail.sendMail({ from: `Arun Poudel <${GMAIL}>`, to: GMAIL, subject: `Gravity Yeti ${mname} ${word}: ${w.name} (no email saved)`,
+    await mail.sendMail({ from: FROM, to: COPY, subject: `Gravity Yeti ${mname} ${word}: ${w.name} (no email saved)`,
       text: `${w.name} finished ${num} in ${mname} with ${w.score} points, but no email address is saved for them.\nTheir page: ${link}`, attachments: files });
     console.log(num, 'no email saved; sent the pictures to Arun instead.');
     continue;
@@ -84,7 +87,7 @@ for (const w of list) {
   <p><a href="${link}" style="display:inline-block;background:#ffd84a;color:#2a1600;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Open my post</a></p>
   <p>Keep playing: a new champion is crowned every month.<br>— Arun Poudel</p></div>`;
   await mail.sendMail({
-    from: `Arun Poudel <${GMAIL}>`, to, bcc: testTo ? undefined : GMAIL, replyTo: GMAIL,
+    from: FROM, to, bcc: testTo ? undefined : COPY, replyTo: REPLY,
     subject: `${medal} ${head} on Gravity Yeti — ${mname} ${word}!`,
     text: `Congratulations ${w.name}! You finished ${num} on the Gravity Yeti World Ranking for ${mname} with ${w.score} points.${prize ? '\nYour prize: ' + prize + '. I will contact you to send it.' : ''}\n\nYour post and story are attached. Share them on Instagram and tag @arunpoudeldm — I'll share it on my story!\n\n${link}\n\n— Arun Poudel`,
     html, attachments: files
