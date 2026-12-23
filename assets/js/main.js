@@ -306,11 +306,11 @@
     });
   })();
 
-  /* Gravity Yeti promo pop-up (runs until 5 Jan 2027, shows again at most every 3 days).
+  /* Gravity Yeti promo pop-up (runs until 5 Jan 2027, shows at most once a day).
      During Christmas it starts as a gift to open; after Christmas it shows the game straight away. */
   (function () {
     var END = new Date('2027-01-05T00:00:00+05:45').getTime();
-    var GAP = 3 * 24 * 60 * 60 * 1000;
+    var GAP = 24 * 60 * 60 * 1000;
     var KEY = 'yeti-promo';
     if (Date.now() > END || /\/games\//.test(location.pathname)) return;
     var last = 0; try { last = +localStorage.getItem(KEY) || 0; } catch (e) {}
