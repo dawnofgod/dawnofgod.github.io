@@ -240,7 +240,7 @@ async function worldList(target) {
 }
 async function worldHead() {
   const pw = $('pw'); [...pw.querySelectorAll('.prize,.champ')].forEach(n => n.remove());
-  const pz = el('div', 'prize', '🏆 #1 at the end of ' + monthName(ym()) + ' wins a prize');
+  const pz = el('div', 'prize', '🏆 Top 3 of ' + monthName(ym()) + ' win: 🥇 Rs 1500 · 🥈 Rs 1000 · 🥉 Rs 500');
   pz.append(el('small', '', 'Ends in ' + endsIn() + ' (Nepal time) · resets every month'));
   pw.prepend(pz);
   try {
