@@ -168,6 +168,69 @@
 
 
 
+
+  /* Christmas mode: on until the end of 25 Dec 2026 (Nepal time), then switches itself off */
+  (function () {
+    var START = new Date('2026-12-20T00:00:00+05:45').getTime();
+    var END = new Date('2026-12-26T00:00:00+05:45').getTime();
+    var now = Date.now();
+    if (/[?&]xmas=1/.test(location.search)) { now = START + 1; }
+    if (now < START || now >= END) return;
+    root.classList.add('xmas');
+
+    // Santa hat on the header logo
+    var logo = $('.nav .logo');
+    if (logo) {
+      var hat = document.createElement('span'); hat.className = 'xmas-hat'; hat.setAttribute('aria-hidden', 'true');
+      hat.innerHTML = '<svg viewBox="0 0 64 52"><path d="M6 40 C14 14 34 2 50 8 C58 11 60 20 56 26 C52 18 44 16 38 20 C30 26 30 34 32 40 Z" fill="#d62828"/><path d="M50 8 C58 11 60 20 56 26" fill="none" stroke="#a61e1e" stroke-width="2"/><rect x="2" y="36" width="36" height="12" rx="6" fill="#fff"/><circle cx="57" cy="28" r="6.5" fill="#fff"/></svg>';
+      logo.appendChild(hat);
+    }
+
+    // Twinkling lights under the menu bar
+    var nav = $('.nav');
+    if (nav) {
+      var lights = document.createElement('div'); lights.className = 'xmas-lights'; lights.setAttribute('aria-hidden', 'true');
+      var html = ''; for (var i = 0; i < 40; i++) html += '<i></i>';
+      lights.innerHTML = html; nav.appendChild(lights);
+    }
+
+    // Greeting above the main heading
+    var spot = $('.hero-copy h1') || $('.page-hero h1');
+    if (spot) {
+      var g = document.createElement('p'); g.className = 'xmas-greet';
+      g.innerHTML = '<span aria-hidden="true">🎄</span> Merry Christmas & Happy New Year!';
+      spot.parentNode.insertBefore(g, spot);
+    }
+
+    // Gentle snowfall (skipped for people who turn off animations)
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cv = document.createElement('canvas'); cv.className = 'xmas-snow'; cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [];
+    function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); addEventListener('resize', size);
+    var N = W < 700 ? 38 : 70;
+    for (var k = 0; k < N; k++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, s: .3 + Math.random() * .9, d: Math.random() * 6.28, o: .35 + Math.random() * .55 });
+    var running = true, last = 0;
+    function draw(t) {
+      if (!running) return;
+      var dt = Math.min(50, t - (last || t)); last = t;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.s * dt * .06; f.d += dt * .0012; f.x += Math.sin(f.d) * .35;
+        if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+        if (f.x > W + 5) f.x = -5; else if (f.x < -5) f.x = W + 5;
+        ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fillStyle = '#fff'; ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+    document.addEventListener('visibilitychange', function () {
+      running = !document.hidden; if (running) { last = 0; requestAnimationFrame(draw); }
+    });
+  })();
+
   /* DoseMate promo pop-up (runs until 5 Jan 2027, shows again at most every 3 days) */
   (function () {
     var END = new Date('2027-01-05T00:00:00+05:45').getTime();
