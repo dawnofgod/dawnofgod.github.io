@@ -236,8 +236,8 @@
       top.removeAttribute('target'); main.removeAttribute('target');
     });
 
-    // Gentle snowfall. Phones with animations turned off get still snow instead.
-    var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // Gentle snowfall. Phones with animations turned off still get snow, falling more slowly.
+    var still = false, calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var cv = document.createElement('canvas'); cv.className = 'xmas-snow'; cv.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cv);
     var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [];
@@ -274,7 +274,7 @@
     var running = true, last = 0;
     function draw(t) {
       if (!running) return;
-      var dt = Math.min(50, t - (last || t)); last = t;
+      var dt = Math.min(50, t - (last || t)) * (calm ? .6 : 1); last = t;
       var light = root.classList.contains('light');
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = light ? '#9db4cc' : '#fff';
