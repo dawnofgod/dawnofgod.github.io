@@ -100,11 +100,8 @@ async function draw(cv, d, prize, icon, photo) {
   ctx.strokeStyle = ring; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(W / 2, py, ph + 8, 0, 7); ctx.stroke();
   if (rank === 1) crown(ctx, W / 2, py - ph - 6, story ? 190 : 150);
   [[-1.25, -.55, 26], [1.3, -.35, 20], [-1.2, .7, 18], [1.25, .75, 28], [1.05, -1.0, 14], [-1.0, -1.05, 16]].forEach(([x, y, r]) => star(ctx, W / 2 + x * ph, py + y * ph, r, RK.hi));
-  if (rank === 1) {
-    // #1 badge
-    ctx.fillStyle = RK.mid; ctx.beginPath(); ctx.arc(W / 2 + ph * .72, py + ph * .72, story ? 64 : 52, 0, 7); ctx.fill();
-    ctx.fillStyle = RK.dark; ctx.font = `400 ${story ? 64 : 52}px Anton`; ctx.fillText('#1', W / 2 + ph * .72, py + ph * .72 + 3);
-  } else medal(ctx, W / 2 + ph * .72, py + ph * .72 + (story ? 14 : 12), story ? 62 : 52);  // 2nd / 3rd: medal where the #1 badge sits
+  // gold, silver or bronze medal at the side of the picture (1st also keeps the crown on top)
+  medal(ctx, W / 2 + ph * .72, py + ph * .72 + (story ? 14 : 12), story ? 62 : 52);
   // name and score
   const ny = py + ph + (story ? 150 : 120);
   fit(ctx, d.name.toUpperCase(), '400 #px Anton', story ? 128 : 104, W - 140);
