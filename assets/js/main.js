@@ -236,24 +236,30 @@
       top.removeAttribute('target'); main.removeAttribute('target');
     });
 
-    // Gentle snowfall, the same on phones and computers
-    var still = false;
+    // Gentle snowfall, the same on phones and computers.
+    // The falling snow and the pile at the bottom are two layers: the pile layer is pinned to the bottom
+    // of the screen, so it stays there while the phone's address bar shows and hides during scrolling.
     var cv = document.createElement('canvas'); cv.className = 'xmas-snow'; cv.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(cv);
-    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [];
-    function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    size(); addEventListener('resize', size);
-    // Fine, slow snow like tiny stars, and flakes that land pile up along the bottom of the screen
-    var phone = W < 700, N = phone ? 110 : 190, COL = 4, MAXH = phone ? 16 : 26, pile = [];
-    function resetPile() {
+    var pc = document.createElement('canvas'); pc.className = 'xmas-pile'; pc.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv); document.body.appendChild(pc);
+    var ctx = cv.getContext('2d'), pctx = pc.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [];
+    var phone = innerWidth < 700, N = phone ? 110 : 190, COL = 4, MAXH = phone ? 16 : 26, PH = MAXH + 10, pile = [];
+    // the falling layer is sized to the tallest screen height and only re-made when the width changes,
+    // so scrolling on a phone never rebuilds it
+    function size() {
+      var w = innerWidth, h = Math.max(innerHeight, document.documentElement.clientHeight, screen.height || 0);
+      if (w === W && h <= H) return;
+      W = w; H = Math.max(H, h);
+      cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pc.width = W * dpr; pc.height = PH * dpr; pc.style.height = PH + 'px'; pctx.setTransform(dpr, 0, 0, dpr, 0, 0); pileDirty = true;
       var n = Math.ceil(W / COL) + 2, ph = Math.random() * 6;
       while (pile.length < n) { var i = pile.length; pile.push(MAXH * (.35 + .12 * Math.sin(i * .09 + ph) + .08 * Math.sin(i * .23 + ph * 2))); }
       pile.length = n;
     }
-    resetPile(); addEventListener('resize', resetPile);
+    size(); addEventListener('resize', size);
     function flake(top) {
       var big = Math.random() < .12;
-      return { x: Math.random() * W, y: top ? -4 - Math.random() * 40 : Math.random() * H,
+      return { x: Math.random() * W, y: top ? -4 - Math.random() * 40 : Math.random() * innerHeight,
         r: big ? 1.8 + Math.random() * .9 : .6 + Math.random() * 1.1, s: .18 + Math.random() * .45,
         d: Math.random() * 6.28, o: .35 + Math.random() * .6, tw: Math.random() * 6.28 };
     }
@@ -270,40 +276,44 @@
         if (Math.abs(diff) > 1.4) { var mv = diff * .25; pile[m] -= mv; pile[m - 1] += mv; }
       }
     }
-    var running = true, last = 0;
+    var running = true, last = 0, pileDirty = true, wasLight = null;
+    function drawPile(light) {
+      pctx.clearRect(0, 0, W, PH);
+      pctx.globalAlpha = light ? .95 : .9;
+      pctx.beginPath(); pctx.moveTo(0, PH);
+      for (var c = 0; c < pile.length; c++) {
+        var x = c * COL, y = PH - pile[c];
+        if (c === 0) pctx.lineTo(x, y); else { var px = (c - 1) * COL, py = PH - pile[c - 1]; pctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); }
+      }
+      pctx.lineTo(W, PH); pctx.closePath();
+      var g = pctx.createLinearGradient(0, PH - MAXH, 0, PH);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(1, light ? '#dbe7f3' : '#cfe0f0');
+      pctx.fillStyle = g; pctx.shadowColor = light ? 'rgba(80,110,140,.35)' : 'rgba(180,210,255,.5)'; pctx.shadowBlur = 6;
+      pctx.fill(); pctx.shadowBlur = 0; pctx.globalAlpha = 1;
+    }
     function draw(t) {
       if (!running) return;
       var dt = Math.min(50, t - (last || t)); last = t;
-      var light = root.classList.contains('light');
+      var light = root.classList.contains('light'), vh = innerHeight;
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = light ? '#9db4cc' : '#fff';
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
         f.y += f.s * dt * .06; f.d += dt * .0009; f.x += Math.sin(f.d) * .22; f.tw += dt * .003;
         if (f.x > W + 5) f.x = -5; else if (f.x < -5) f.x = W + 5;
-        var ground = H - (pile[Math.max(0, Math.min(pile.length - 1, Math.round(f.x / COL)))] || 0);
-        if (f.y >= ground) { settle(f.x, f.r); flakes[i] = flake(true); continue; }
+        // land on the pile at the bottom of what is visible right now
+        var ground = vh - (pile[Math.max(0, Math.min(pile.length - 1, Math.round(f.x / COL)))] || 0);
+        if (f.y >= ground) { settle(f.x, f.r); pileDirty = true; flakes[i] = flake(true); continue; }
         ctx.globalAlpha = f.o * (.7 + .3 * Math.sin(f.tw));
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
       }
-      // the snow pile
-      ctx.globalAlpha = light ? .95 : .9;
-      ctx.beginPath(); ctx.moveTo(0, H);
-      for (var c = 0; c < pile.length; c++) {
-        var x = c * COL, y = H - pile[c];
-        if (c === 0) ctx.lineTo(x, y); else { var px = (c - 1) * COL, py = H - pile[c - 1]; ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); }
-      }
-      ctx.lineTo(W, H); ctx.closePath();
-      var g = ctx.createLinearGradient(0, H - MAXH, 0, H);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(1, light ? '#dbe7f3' : '#cfe0f0');
-      ctx.fillStyle = g; ctx.shadowColor = light ? 'rgba(80,110,140,.35)' : 'rgba(180,210,255,.5)'; ctx.shadowBlur = 6;
-      ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-      if (!still) requestAnimationFrame(draw);
+      ctx.globalAlpha = 1;
+      if (pileDirty || light !== wasLight) { drawPile(light); pileDirty = false; wasLight = light }
+      requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);
-    if (still) addEventListener('resize', function () { last = 0; requestAnimationFrame(draw); });
     document.addEventListener('visibilitychange', function () {
-      running = !document.hidden; if (running && !still) { last = 0; requestAnimationFrame(draw); }
+      running = !document.hidden; if (running) { last = 0; requestAnimationFrame(draw); }
     });
   })();
 
