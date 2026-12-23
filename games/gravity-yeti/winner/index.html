@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gravity Yeti Monthly Champion</title>
+<meta name="description" content="The Gravity Yeti Monthly Champion: download the winner post and story and share it on Instagram.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050d1f">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<style>
+@font-face{font-family:"Anton";src:url(fonts/anton.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Poppins";font-weight:600;src:url(fonts/poppins-600.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Poppins";font-weight:800;src:url(fonts/poppins-800.woff2) format("woff2");font-display:block}
+:root{color-scheme:dark;--ice:#7fe7ff;--gold:#ffd84a;--ink:#eefaff;--bg:#050d1f}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0,#0f3d6b,#050d1f 60%);color:var(--ink);font-family:Poppins,system-ui,sans-serif;font-weight:600;padding:24px 16px 48px}
+main{max-width:760px;margin:0 auto;display:grid;gap:20px;text-align:center}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(34px,8vw,56px);letter-spacing:.02em;line-height:1.05;color:#fff}
+h1 span{color:var(--gold)}
+.lead{opacity:.85;line-height:1.5}
+.tabs{display:inline-grid;grid-template-columns:1fr 1fr;background:#0007;border-radius:14px;padding:4px;gap:4px;justify-self:center}
+.tabs button{min-height:44px;padding:0 22px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-weight:800;opacity:.7;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ice);color:#04223a;opacity:1}
+.prev{justify-self:center;width:min(420px,100%)}
+.prev canvas{width:100%;height:auto;border-radius:18px;box-shadow:0 20px 60px -20px #000,0 0 0 2px #7fe7ff33;display:block}
+.prev canvas[hidden]{display:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;border:2px solid #fff4;background:#ffffff14;color:inherit;font:inherit;font-weight:800;font-size:17px;cursor:pointer;text-decoration:none}
+.btn.main{background:var(--gold);color:#2a1600;border-color:var(--gold)}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cap{background:#0007;border:2px solid #7fe7ff33;border-radius:18px;padding:16px;text-align:left;display:grid;gap:10px}
+.cap h2{font-size:16px;color:var(--ice)}
+.cap p{white-space:pre-wrap;line-height:1.5;font-size:15px}
+.steps{text-align:left;display:grid;gap:8px;background:#0005;border-radius:18px;padding:16px 18px;line-height:1.45;font-size:15px}
+.steps b{color:var(--gold)}
+.note{opacity:.75;font-size:14px}
+.back{color:var(--ice);font-weight:800}
+#err{color:#ff8fa3}
+</style></head><body>
+<main>
+  <h1>Gravity Yeti <span>Monthly Champion</span></h1>
+  <p class="lead" id="lead">Loading the champion…</p>
+  <div class="tabs" role="group" aria-label="Image size"><button id="tPost" aria-pressed="true">Post</button><button id="tStory" aria-pressed="false">Story</button></div>
+  <div class="prev"><canvas id="post" width="1080" height="1350" aria-label="Winner post"></canvas><canvas id="story" width="1080" height="1920" aria-label="Winner story" hidden></canvas></div>
+  <div class="btns">
+    <button class="btn main" id="share" type="button">Share to Instagram</button>
+    <button class="btn" id="dl" type="button">Download</button>
+  </div>
+  <div class="cap"><h2>Caption (tap to copy)</h2><p id="caption"></p><button class="btn" id="copy" type="button">Copy caption</button></div>
+  <div class="steps">
+    <div><b>1.</b> Share the post or story on Instagram.</div>
+    <div><b>2.</b> Tag <b>@arunpoudeldm</b> so I can share it on my story.</div>
+    <div><b>3.</b> Keep playing: a new champion is crowned every month.</div>
+  </div>
+  <p id="err" role="alert"></p>
+  <a class="back" href="../">▶ Play Gravity Yeti</a>
+</main>
+<script type="module" src="winner.js?v=1"></script>
+</body></html>

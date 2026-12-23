@@ -86,11 +86,38 @@ onAuthStateChanged(auth, async u => {
     renderMe();
     if (!prof) openProfile(true);
     else if (pending) { const go = pending; pending = null; go() }
+    saveEmail(u);
     await loadMine();
+    checkWin(u);
   } else my = { m: 0, a: 0, rank: 0, k: 0 };
   renderMe();
   if (!$('lb').hidden) { if ($('pw').hidden) GYO.loadMine(); else GYO.loadWorld() }
 });
+
+/* ---------- winner email (private: only the monthly email job can read it) ---------- */
+function saveEmail(u) {
+  if (!u.email) return;
+  try { if (localStorage.getItem('gy_em') === u.uid + u.email) return } catch (e) {}
+  setDoc(doc(db, 'emails', u.uid), { email: u.email, at: serverTimestamp() })
+    .then(() => { try { localStorage.setItem('gy_em', u.uid + u.email) } catch (e) {} }).catch(() => {});
+}
+
+/* ---------- "You won!" for last month's champion ---------- */
+async function checkWin(u) {
+  const k = ym(-1), seen = 'gy_won_' + k;
+  try { if (localStorage.getItem(seen)) return } catch (e) {}
+  let w = null; try { const s = await getDoc(doc(db, 'winners', String(k))); w = s.exists() ? s.data() : null } catch (e) {}
+  if (!w || w.uid !== u.uid) return;
+  const ov = el('div', 'ov'); ov.id = 'won'; ov.style.zIndex = 5;
+  const c = el('div', 'card');
+  const t = el('h2', '', '👑 You won!');
+  const p = el('p', '', 'You are the Gravity Yeti champion for ' + monthName(k) + ' with ' + w.score + ' points. Your winner post is ready: share it on Instagram and tag @arunpoudeldm.');
+  const go = el('a', 'go', 'See my winner post'); go.href = 'winner/?m=' + k; go.style.textDecoration = 'none';
+  const later = el('button', 'go2', 'Later'); later.type = 'button';
+  const done = () => { try { localStorage.setItem(seen, '1') } catch (e) {} ov.remove() };
+  go.addEventListener('click', done); later.onclick = done;
+  c.append(t, p, go, later); ov.append(c); document.body.append(ov); ga('gy_winner_popup');
+}
 
 /* ---------- menu chip ---------- */
 function renderMe() {

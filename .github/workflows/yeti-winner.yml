@@ -1,0 +1,39 @@
+name: Gravity Yeti monthly winner email
+
+on:
+  schedule:
+    # every day at 00:20 Nepal time; the script only acts on the 1st of the month
+    - cron: '35 18 * * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: 'Month to send, like 202612 (empty = last month)'
+        required: false
+      test_to:
+        description: 'Send only a test copy to this email (empty = real winner)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: .github/winner-mail
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-color-emoji
+      - name: Send winner email
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MONTH: ${{ inputs.month }}
+          TEST_TO: ${{ inputs.test_to }}
+        run: node .github/winner-mail/send.mjs
