@@ -236,27 +236,26 @@
       top.removeAttribute('target'); main.removeAttribute('target');
     });
 
-    // Gentle snowfall. Phones with animations turned off still get snow, falling more slowly.
-    var still = false, calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // Gentle snowfall, the same on phones and computers
+    var still = false;
     var cv = document.createElement('canvas'); cv.className = 'xmas-snow'; cv.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cv);
     var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [];
     function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size(); addEventListener('resize', size);
     // Fine, slow snow like tiny stars, and flakes that land pile up along the bottom of the screen
-    var phone = W < 700, N = phone ? 120 : 190, COL = 4, MAXH = phone ? 22 : 26, pile = [];
+    var phone = W < 700, N = phone ? 110 : 190, COL = 4, MAXH = phone ? 16 : 26, pile = [];
     function resetPile() {
       var n = Math.ceil(W / COL) + 2, ph = Math.random() * 6;
-      while (pile.length < n) { var i = pile.length; pile.push(MAXH * ((phone ? .5 : .35) + .12 * Math.sin(i * .09 + ph) + .08 * Math.sin(i * .23 + ph * 2))); }
+      while (pile.length < n) { var i = pile.length; pile.push(MAXH * (.35 + .12 * Math.sin(i * .09 + ph) + .08 * Math.sin(i * .23 + ph * 2))); }
       pile.length = n;
     }
     resetPile(); addEventListener('resize', resetPile);
     function flake(top) {
       var big = Math.random() < .12;
       return { x: Math.random() * W, y: top ? -4 - Math.random() * 40 : Math.random() * H,
-        r: phone ? (big ? 2.4 + Math.random() * 1.1 : 1 + Math.random() * 1.2) : (big ? 1.8 + Math.random() * .9 : .6 + Math.random() * 1.1),
-        s: .18 + Math.random() * .45, d: Math.random() * 6.28,
-        o: phone ? .55 + Math.random() * .45 : .35 + Math.random() * .6, tw: Math.random() * 6.28 };
+        r: big ? 1.8 + Math.random() * .9 : .6 + Math.random() * 1.1, s: .18 + Math.random() * .45,
+        d: Math.random() * 6.28, o: .35 + Math.random() * .6, tw: Math.random() * 6.28 };
     }
     for (var k = 0; k < N; k++) flakes.push(flake(false));
     function settle(x, r) {
@@ -274,7 +273,7 @@
     var running = true, last = 0;
     function draw(t) {
       if (!running) return;
-      var dt = Math.min(50, t - (last || t)) * (calm ? .6 : 1); last = t;
+      var dt = Math.min(50, t - (last || t)); last = t;
       var light = root.classList.contains('light');
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = light ? '#9db4cc' : '#fff';
