@@ -253,20 +253,61 @@
     var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [];
     function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size(); addEventListener('resize', size);
-    var N = W < 700 ? 38 : 70;
-    for (var k = 0; k < N; k++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, s: .3 + Math.random() * .9, d: Math.random() * 6.28, o: .35 + Math.random() * .55 });
+    // Fine, slow snow like tiny stars, and flakes that land pile up along the bottom of the screen
+    var phone = W < 700, N = phone ? 110 : 190, COL = 4, MAXH = phone ? 16 : 26, pile = [];
+    function resetPile() {
+      var n = Math.ceil(W / COL) + 2, ph = Math.random() * 6;
+      while (pile.length < n) { var i = pile.length; pile.push(MAXH * (.35 + .12 * Math.sin(i * .09 + ph) + .08 * Math.sin(i * .23 + ph * 2))); }
+      pile.length = n;
+    }
+    resetPile(); addEventListener('resize', resetPile);
+    function flake(top) {
+      var big = Math.random() < .12;
+      return { x: Math.random() * W, y: top ? -4 - Math.random() * 40 : Math.random() * H,
+        r: big ? 1.8 + Math.random() * .9 : .6 + Math.random() * 1.1, s: .18 + Math.random() * .45,
+        d: Math.random() * 6.28, o: .35 + Math.random() * .6, tw: Math.random() * 6.28 };
+    }
+    for (var k = 0; k < N; k++) flakes.push(flake(false));
+    function settle(x, r) {
+      var c = Math.max(0, Math.min(pile.length - 1, Math.round(x / COL))), add = r * 1.6;
+      for (var j = -3; j <= 3; j++) {
+        var q = c + j; if (q < 0 || q >= pile.length) continue;
+        pile[q] = Math.min(MAXH, pile[q] + add * (1 - Math.abs(j) / 4));
+      }
+      // let steep spots slide down so the pile stays soft and rounded
+      for (var m = 1; m < pile.length; m++) {
+        var diff = pile[m] - pile[m - 1];
+        if (Math.abs(diff) > 1.4) { var mv = diff * .25; pile[m] -= mv; pile[m - 1] += mv; }
+      }
+    }
     var running = true, last = 0;
     function draw(t) {
       if (!running) return;
       var dt = Math.min(50, t - (last || t)); last = t;
+      var light = root.classList.contains('light');
       ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = light ? '#9db4cc' : '#fff';
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
-        f.y += f.s * dt * .06; f.d += dt * .0012; f.x += Math.sin(f.d) * .35;
-        if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+        f.y += f.s * dt * .06; f.d += dt * .0009; f.x += Math.sin(f.d) * .22; f.tw += dt * .003;
         if (f.x > W + 5) f.x = -5; else if (f.x < -5) f.x = W + 5;
-        ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fillStyle = '#fff'; ctx.fill();
+        var ground = H - (pile[Math.max(0, Math.min(pile.length - 1, Math.round(f.x / COL)))] || 0);
+        if (f.y >= ground) { settle(f.x, f.r); flakes[i] = flake(true); continue; }
+        ctx.globalAlpha = f.o * (.7 + .3 * Math.sin(f.tw));
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
       }
+      // the snow pile
+      ctx.globalAlpha = light ? .95 : .9;
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (var c = 0; c < pile.length; c++) {
+        var x = c * COL, y = H - pile[c];
+        if (c === 0) ctx.lineTo(x, y); else { var px = (c - 1) * COL, py = H - pile[c - 1]; ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); }
+      }
+      ctx.lineTo(W, H); ctx.closePath();
+      var g = ctx.createLinearGradient(0, H - MAXH, 0, H);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(1, light ? '#dbe7f3' : '#cfe0f0');
+      ctx.fillStyle = g; ctx.shadowColor = light ? 'rgba(80,110,140,.35)' : 'rgba(180,210,255,.5)'; ctx.shadowBlur = 6;
+      ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
       requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);
