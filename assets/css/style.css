@@ -865,13 +865,10 @@ html.promo-open { overflow: hidden; }
 .post-wrap { max-width: 780px; }
 .post-head { padding: 120px 0 10px; }
 .post-head h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; margin: 14px 0 10px; }
-.post-sub { font-size: clamp(18px, 2.6vw, 22px); color: var(--muted); margin: 0 0 12px; }
 .post-body { padding-bottom: 60px; font-size: 18px; line-height: 1.75; }
 .post-body h2 { font-size: clamp(24px, 3.6vw, 32px); margin: 46px 0 0; line-height: 1.25; }
 .post-body h3 { font-size: 21px; margin: 28px 0 6px; }
 .post-body p { margin: 14px 0 0; }
-.post-body p.np { margin-top: 6px; padding-left: 14px; border-left: 3px solid var(--y); color: var(--muted); font-size: 17px; }
-.post-body p.h2np { border: 0; padding: 0; margin: 4px 0 6px; font-weight: 600; font-size: 18px; }
 .post-fig { margin: 26px 0; }
 .post-fig img { width: 100%; height: auto; border-radius: 16px; display: block; border: 1px solid var(--line); }
 .post-fig figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; text-align: center; }
@@ -881,10 +878,8 @@ html.promo-open { overflow: hidden; }
 .post-steps li, .post-list li { margin: 16px 0; }
 .post-steps li::marker { color: var(--y); font-weight: 800; }
 .post-steps li p, .post-list li p { margin-top: 0; }
-.post-steps li p.np, .post-list li p.np { margin-top: 4px; }
 .post-faq details { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin: 12px 0; }
 .post-faq summary { cursor: pointer; font-weight: 700; }
-.post-faq summary .np { display: block; font-weight: 500; color: var(--muted); font-size: 16px; }
 .post-cta { margin-top: 50px; padding: 28px; border-radius: 20px; background: var(--y); color: #0b0b0b; }
 .post-cta h2 { margin: 0; }
 .post-cta p, .post-body .post-cta p.np { color: #0b0b0b; border-color: #0b0b0b; }
@@ -892,3 +887,10 @@ html.promo-open { overflow: hidden; }
 .post-note { font-size: 14px; color: var(--muted); margin-top: 26px !important; }
 .post-note a { color: var(--y); }
 @media (max-width: 600px) { .post-head { padding-top: 96px; } .post-body { font-size: 17px; } .blog-grid { grid-template-columns: 1fr; } }
+
+/* language switch */
+article.post:not(.lang-ne) .np, article.post.lang-ne .en { display: none !important; }
+.lang-tog { display: inline-flex; margin: 16px 0 4px; border: 1px solid var(--line); border-radius: 40px; padding: 4px; background: var(--bg-2); }
+.lang-tog button { font: inherit; font-weight: 700; font-size: 15px; border: 0; background: none; color: var(--text); padding: 8px 18px; border-radius: 40px; cursor: pointer; }
+.lang-tog button[aria-pressed="true"] { background: var(--y); color: #0b0b0b; }
+article.post.lang-ne .post-body { line-height: 1.85; }
