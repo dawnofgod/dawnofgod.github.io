@@ -24,6 +24,7 @@ const RK = {
 const monthName = k => new Date(Date.UTC(Math.floor(k / 100), k % 100 - 1, 15)).toLocaleDateString('en', { month: 'long', year: 'numeric' });
 
 async function getWinner() {
+  if (q.get('template')) return { rank, blank: true, name: '', score: '', photo: '' };
   if (q.get('demo')) return { rank, name: q.get('name') || 'Arun Poudel', score: +(q.get('score') || 412), photo: q.get('photo') || 'av:0' };
   const { initializeApp } = await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js');
   const { getFirestore, doc, getDoc, collection, query, orderBy, limit, getDocs } = await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js');
@@ -93,7 +94,8 @@ async function draw(cv, d, prize, icon, photo) {
   const glow = ctx.createRadialGradient(W / 2, py, ph * .6, W / 2, py, ph * 1.7); glow.addColorStop(0, RK.mid + '66'); glow.addColorStop(1, RK.mid + '00');
   ctx.fillStyle = glow; ctx.fillRect(0, py - ph * 2, W, ph * 4);
   ctx.save(); ctx.beginPath(); ctx.arc(W / 2, py, ph, 0, 7); ctx.clip();
-  if (photo) { const s = Math.max(ph * 2 / photo.width, ph * 2 / photo.height); ctx.drawImage(photo, W / 2 - photo.width * s / 2, py - photo.height * s / 2, photo.width * s, photo.height * s) }
+  if (d.blank) { ctx.fillStyle = '#0a2142'; ctx.fillRect(W / 2 - ph, py - ph, ph * 2, ph * 2) }  // template: empty photo
+  else if (photo) { const s = Math.max(ph * 2 / photo.width, ph * 2 / photo.height); ctx.drawImage(photo, W / 2 - photo.width * s / 2, py - photo.height * s / 2, photo.width * s, photo.height * s) }
   else { const a = AV[(+String(d.photo || 'av:0').split(':')[1] || 0) % AV.length]; ctx.fillStyle = a[1]; ctx.fillRect(W / 2 - ph, py - ph, ph * 2, ph * 2); ctx.font = `${Math.round(ph * 1.15)}px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif`; ctx.fillText(a[0], W / 2, py + ph * .08) }
   ctx.restore();
   const ring = ctx.createLinearGradient(0, py - ph, 0, py + ph); ring.addColorStop(0, RK.hi); ring.addColorStop(.5, RK.mid); ring.addColorStop(1, RK.lo);
@@ -104,9 +106,14 @@ async function draw(cv, d, prize, icon, photo) {
   medal(ctx, W / 2 + ph * .72, py + ph * .72 + (story ? 14 : 12), story ? 62 : 52);
   // name and score
   const ny = py + ph + (story ? 150 : 120);
-  fit(ctx, d.name.toUpperCase(), '400 #px Anton', story ? 128 : 104, W - 140);
-  ctx.fillStyle = '#fff'; ctx.shadowColor = '#000a'; ctx.shadowBlur = 20; ctx.fillText(d.name.toUpperCase(), W / 2, ny); ctx.shadowBlur = 0;
-  const st = d.score + ' POINTS'; ctx.font = `400 ${story ? 66 : 56}px Anton`; const sw = ctx.measureText(st).width + 90, sh = story ? 104 : 90, sy = ny + (story ? 95 : 78);
+  if (d.blank) {
+    // template: empty name line
+    ctx.strokeStyle = '#ffffff66'; ctx.lineWidth = 4; ctx.setLineDash([18, 14]); ctx.beginPath(); ctx.moveTo(W / 2 - 300, ny + 34); ctx.lineTo(W / 2 + 300, ny + 34); ctx.stroke(); ctx.setLineDash([]);
+  } else {
+    fit(ctx, d.name.toUpperCase(), '400 #px Anton', story ? 128 : 104, W - 140);
+    ctx.fillStyle = '#fff'; ctx.shadowColor = '#000a'; ctx.shadowBlur = 20; ctx.fillText(d.name.toUpperCase(), W / 2, ny); ctx.shadowBlur = 0;
+  }
+  const st = (d.blank ? '        ' : d.score) + ' POINTS'; ctx.font = `400 ${story ? 66 : 56}px Anton`; const sw = ctx.measureText(st).width + 90, sh = story ? 104 : 90, sy = ny + (story ? 95 : 78);
   rr(ctx, W / 2 - sw / 2, sy, sw, sh, sh / 2); ctx.fillStyle = RK.mid; ctx.fill();
   ctx.fillStyle = RK.dark; ctx.fillText(st, W / 2, sy + sh / 2 + 3);
   let by = sy + sh + (story ? 70 : 52);
@@ -125,11 +132,12 @@ async function main() {
   [1, 2, 3].forEach(n => { const a = $('r' + n); a.href = '?m=' + month + '&rank=' + n + (q.get('demo') ? '&demo=1' : ''); if (n === rank) a.setAttribute('aria-current', 'page') });
   if (!d) { $('lead').textContent = 'No ' + RK.word + ' for ' + monthName(month) + ' yet.'; window.__ready = false; return false }
   data = d;
+  if (d.blank) { $('lead').textContent = 'Template: the photo, name and points fill in by themselves at the end of the month.' }
   await document.fonts.load('400 72px Anton'); await document.fonts.load('800 40px Poppins'); await document.fonts.load('600 30px Poppins');
   const icon = await load('../icon-512.png');
   const photo = d.photo && /^(https:|data:image\/)/.test(d.photo) ? await load(d.photo) : null;
   await draw($('post'), d, prize, icon, photo); await draw($('story'), d, prize, icon, photo);
-  $('lead').textContent = rank === 1 ? d.name + ' is the ' + monthName(month) + ' champion with ' + d.score + ' points!' : d.name + ' finished ' + RK.word + ' in ' + monthName(month) + ' with ' + d.score + ' points!';
+  if (!d.blank) $('lead').textContent = rank === 1 ? d.name + ' is the ' + monthName(month) + ' champion with ' + d.score + ' points!' : d.name + ' finished ' + RK.word + ' in ' + monthName(month) + ' with ' + d.score + ' points!';
   $('caption').textContent = `${rank === 1 ? "I'm the Gravity Yeti Monthly Champion" : 'I finished ' + RK.word + ' on Gravity Yeti'} for ${monthName(month)} ${RK.medal}❄️\n${d.score} points!\n\nPlay free: ${SITE}\n${TAG} #GravityYeti`;
   return true;
 }
