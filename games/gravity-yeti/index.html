@@ -243,7 +243,7 @@ input{font:inherit;color:var(--ink);user-select:text;-webkit-user-select:text;to
     <h2>Your player card</h2>
     <div id="pvav" style="display:grid;place-items:center"></div>
     <label class="field">Player name<input id="pname" maxlength="20" autocomplete="nickname" enterkeyhint="done"></label>
-    <div class="field">Picture<div id="pics"></div></div>
+    <div class="field">Picture<div id="pics"></div><input type="file" id="pfile" accept="image/*" hidden></div>
     <p id="perr" role="alert"></p>
     <button type="button" class="go" id="psave">Save</button>
     <button type="button" class="go2" id="pcancel">Cancel</button>
@@ -760,5 +760,5 @@ if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWork
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 }
 </script>
-<script type="module" src="online.js?v=1"></script>
+<script type="module" src="online.js?v=2"></script>
 </body></html>

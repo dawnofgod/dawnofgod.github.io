@@ -43,7 +43,7 @@ function endsIn() {
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e };
 function avEl(photo, big) {
   const s = el('span', 'av' + (big ? ' lg' : ''));
-  if (photo && photo.startsWith('https://')) {
+  if (photo && (photo.startsWith('https://') || photo.startsWith('data:image/'))) {
     const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.decoding = 'async'; i.src = photo;
     i.onerror = () => { i.remove(); s.textContent = '🙂' }; s.append(i);
   } else { const a = AV[(+String(photo || 'av:0').split(':')[1] || 0) % AV.length]; s.textContent = a[0]; s.style.background = a[1] }
@@ -113,16 +113,47 @@ function openProfile(first) {
   $('pcancel').hidden = !!first; $('pout').hidden = !!first;
   $('psave').textContent = first && pending ? 'Save & play' : 'Save';
   const pics = $('pics'); pics.textContent = '';
-  const opts = (gPhoto() ? [gPhoto()] : []).concat(AV.map((_, i) => 'av:' + i));
-  opts.forEach(o => {
-    const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', o.startsWith('av:') ? 'Avatar ' + (+o.slice(3) + 1) : 'Google photo');
-    b.setAttribute('aria-pressed', String(o === pick)); b.append(avEl(o));
-    b.onclick = () => { pick = o; [...pics.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); prev() };
-    pics.append(b);
-  });
+  const cur = myPhoto().startsWith('data:') ? [myPhoto()] : [];
+  const opts = cur.concat(gPhoto() ? [gPhoto()] : [], AV.map((_, i) => 'av:' + i));
+  // upload from phone / computer
+  const up = el('button'); up.type = 'button'; up.className = 'upl'; up.setAttribute('aria-label', 'Choose a photo from your phone');
+  const us = el('span', 'av', '📷'); us.style.background = '#0f3d6b'; up.append(us);
+  up.onclick = () => $('pfile').click();
+  pics.append(up);
+  opts.forEach(o => addPic(o));
   prev(); $('prof').hidden = false;
   setTimeout(() => $('pname').focus({ preventScroll: true }), 50);
 }
+function addPic(o, first) {
+  const pics = $('pics');
+  {
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', o.startsWith('av:') ? 'Avatar ' + (+o.slice(3) + 1) : o.startsWith('data:') ? 'Your photo' : 'Google photo');
+    b.setAttribute('aria-pressed', String(o === pick)); b.append(avEl(o));
+    b.onclick = () => { pick = o; [...pics.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); prev() };
+    if (first) pics.children[0].after(b); else pics.append(b);
+    return b;
+  }
+}
+// shrink a photo to a small square picture (a few KB) so it can be saved with the player card
+$('pfile').onchange = e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { $('perr').textContent = 'Please choose a photo.'; return }
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d'), m = Math.min(img.naturalWidth, img.naturalHeight);
+    x.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, S, S);
+    URL.revokeObjectURL(url);
+    let q = .8, d = c.toDataURL('image/jpeg', q);
+    while (d.length > 7500 && q > .3) { q -= .1; d = c.toDataURL('image/jpeg', q) }
+    if (d.length > 7500) { $('perr').textContent = 'That photo could not be used. Try another one.'; return }
+    $('perr').textContent = '';
+    const b = addPic(d, true); b.click();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('perr').textContent = 'That photo could not be opened. Try another one.' };
+  img.src = url;
+};
 function prev() { const v = $('pvav'); v.textContent = ''; v.append(avEl(pick, true)) }
 $('pname').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('psave').click() } });
 $('psave').onclick = async () => {
