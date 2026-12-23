@@ -202,6 +202,50 @@
       spot.parentNode.insertBefore(g, spot);
     }
 
+
+    // Snow resting on the yellow words of the main heading
+    $$('.hero h1 .hl, .page-hero h1 .hl').forEach(function (hl) {
+      var words = hl.textContent.split(/(\s+)/);
+      hl.textContent = '';
+      words.forEach(function (w) {
+        if (!w.trim()) { hl.appendChild(document.createTextNode(w)); return; }
+        var sp = document.createElement('span'); sp.className = 'snowcap'; sp.textContent = w; hl.appendChild(sp);
+      });
+    });
+
+    // Tools page: every app and game becomes a Christmas gift
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var colors = ['#d62828', '#1f8a4c', '#ffc300', '#2b59c3', '#d62828', '#1f8a4c', '#ffc300'];
+    $$('.app-card').forEach(function (card, i) {
+      if (card.classList.contains('app-soon')) return;
+      var top = card.querySelector('.app-card-top');
+      var main = card.querySelector('.app-btns .btn-y');
+      if (!top || !main) return;
+      var icon = top.querySelector('picture') || top.querySelector('img');
+      if (!icon) return;
+      var href = main.getAttribute('href');
+      var gift = document.createElement('span'); gift.className = 'gift';
+      gift.style.setProperty('--gift', colors[i % colors.length]);
+      gift.setAttribute('aria-hidden', 'true');
+      var logo = document.createElement('span'); logo.className = 'gift-logo';
+      icon.parentNode.insertBefore(gift, icon); logo.appendChild(icon);
+      gift.innerHTML = '<span class="gift-spark"></span><span class="gift-box"></span><span class="gift-lid"></span>';
+      gift.insertBefore(logo, gift.firstChild);
+      var tip = document.createElement('small'); tip.className = 'gift-tip'; tip.textContent = '🎁 Tap to open';
+      var txt = top.lastElementChild; if (txt && !txt.classList.contains('gift')) txt.appendChild(tip);
+      function openGift(e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+        if (card.classList.contains('opening')) return;
+        if (reduce) { location.href = href; return; }
+        card.classList.add('opening');
+        setTimeout(function () { location.href = href; }, 1300);
+      }
+      top.addEventListener('click', openGift);
+      main.addEventListener('click', openGift);
+      top.removeAttribute('target'); main.removeAttribute('target');
+    });
+
     // Gentle snowfall (skipped for people who turn off animations)
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var cv = document.createElement('canvas'); cv.className = 'xmas-snow'; cv.setAttribute('aria-hidden', 'true');
