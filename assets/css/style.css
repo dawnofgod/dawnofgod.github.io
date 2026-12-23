@@ -795,3 +795,8 @@ html.promo-open { overflow: hidden; }
   .wa-float { display: none !important; }
   .wa-widget { display: block !important; }
 }
+/* Desktop: keep the box-grid pattern in the background */
+@media (min-width: 901px) {
+  .hero-grid-bg { display: block !important; }
+  .hero, .page-hero { position: relative; overflow: hidden; }
+}
