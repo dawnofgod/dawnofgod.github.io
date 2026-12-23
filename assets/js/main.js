@@ -215,7 +215,7 @@
 
     // Tools page: every app and game becomes a Christmas gift
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var colors = ['#d62828', '#1f8a4c', '#ffc300', '#2b59c3', '#d62828', '#1f8a4c', '#ffc300'];
+    var colors = ['#d62828', '#1f8a4c', '#2b59c3', '#7b2cbf', '#0f9d9a', '#e0457b', '#c0392b'];
     $$('.app-card').forEach(function (card, i) {
       if (card.classList.contains('app-soon')) return;
       var top = card.querySelector('.app-card-top');
