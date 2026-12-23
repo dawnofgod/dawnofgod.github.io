@@ -800,3 +800,7 @@ html.promo-open { overflow: hidden; }
   .hero-grid-bg { display: block !important; }
   .hero, .page-hero { position: relative; overflow: hidden; }
 }
+/* Desktop: bring back the yellow gradient glow */
+@media (min-width: 901px) {
+  .hero::after, .page-hero::after { display: block !important; }
+}
