@@ -78,6 +78,8 @@ async function loadMine() {
 }
 
 onAuthStateChanged(auth, async u => {
+  // an account that was deleted (e.g. after a reset) is signed out on this device
+  if (u) { try { await u.reload() } catch (e) { if (e && (e.code === 'auth/user-not-found' || e.code === 'auth/user-disabled' || e.code === 'auth/user-token-expired')) { await signOut(auth); return } } }
   user = u; authKnown = true; prof = null;
   if (u) {
     try { const s = await getDoc(doc(db, 'profiles', u.uid)); prof = s.exists() ? s.data() : null } catch (e) {}

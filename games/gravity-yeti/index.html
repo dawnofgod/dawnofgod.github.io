@@ -269,7 +269,7 @@ input{font:inherit;color:var(--ink);user-select:text;-webkit-user-select:text;to
       <div class="how">
         <div><b>Flip gravity</b> <span class="touch">by tapping anywhere or the FLIP button</span><span class="keys">with <kbd>Space</kbd>, <kbd>↑</kbd> or <kbd>↓</kbd></span>. You can flip when your feet touch ice.</div>
         <div><b>Dodge</b> ice spikes, icicles, spinning blades and crevasses. Hitting ice slows you and the avalanche catches up.</div>
-        <div><b>Grab ◆ crystals</b> for combos. They fill the ROAR meter. <span class="touch">Tap ROAR</span><span class="keys">Press <kbd>R</kbd></span> to blast the avalanche back and smash ice ahead.</div>
+        <div><b>Grab ◆ crystals</b>: each one is 1 point. They fill the ROAR meter. <span class="touch">Tap ROAR</span><span class="keys">Press <kbd>R</kbd></span> to blast the avalanche back and smash ice ahead.</div>
         <div><b>Power-ups:</b> blue shield, orange turbo, pink magnet.</div>
       </div>
     </section>
@@ -304,7 +304,7 @@ function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight
 addEventListener('resize',resize);resize();
 const ld=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-if(ld('gy_season')!=='1'){try{localStorage.removeItem('gy_best');localStorage.removeItem('gy_scores')}catch(e){}sv('gy_season','1')}
+if(ld('gy_season')!=='2'){try{localStorage.removeItem('gy_best');localStorage.removeItem('gy_scores')}catch(e){}sv('gy_season','2')}
 let best=+ld('gy_best')||0,muted=ld('gy_mute')==='1',fxOff=ld('gy_fx')==='0',shakeOff=ld('gy_sh')==='0',useMine=ld('gy_mine')==='1',scores=[];
 try{scores=JSON.parse(ld('gy_scores')||'[]');if(!Array.isArray(scores))scores=[]}catch(e){scores=[]}
 const rnd=n=>Math.random()*n|0;
@@ -426,7 +426,7 @@ function die(r){
   if(p.dead)return;p.dead=true;state='dying';deadT=0;why=r;shake=1;flash=1;flashC=r==='av'?'#fff':'#ff4d6d';sfx.die();vib(200);if(mineOn())songEl.pause();
   combo=0;
 }
-function collect(g){g.got=1;gemN++;combo++;comboT=2.6;const m=Math.min(5,1+Math.floor(combo/6)),v=5*m*(g.air?2:1);gemPts+=v;roarM=Math.min(1,roarM+.035);gap=Math.min(12,gap+.05);sfx.gem(combo);
+function collect(g){g.got=1;gemN++;combo++;comboT=2.6;const v=1;gemPts+=v;roarM=Math.min(1,roarM+.035);gap=Math.min(12,gap+.05);sfx.gem(combo);
   parts.push({x:g.x,y:g.y,ring:1,r:.2,life:.3,max:.3,c:'#ffd84a'});if(g.air)pop('+'+v,'#ffd84a',.8,g.x,g.y);updRoar()}
 function power(w){w.got=1;sfx.pow();boom(w.x,w.y,'#fff',12);
   if(w.t==='shield'){p.shield=true;pop('SHIELD','#7fe7ff',1.1)}
@@ -477,7 +477,7 @@ function gameOver(){
 let hs=-1,hm='',hg=-1;
 function hud(){const s=Math.floor(dist)+gemPts;if(hs!==s){hs=s;$('score').textContent=s;$('dm').textContent=Math.floor(dist)}
   if(hg!==gemN){hg=gemN;$('gm').textContent=gemN}
-  const m=combo>=6?'COMBO x'+Math.min(5,1+Math.floor(combo/6)):combo>=3?combo+' chain':'';if(hm!==m){hm=m;$('mult').textContent=m}
+  const m=combo>=3?combo+' chain':'';if(hm!==m){hm=m;$('mult').textContent=m}
   $('best').textContent='Best '+Math.max(best,state==='play'?s:0);$('mbest').textContent=best;
   $('avf').style.transform=`scaleX(${cl(gap/10,0,1)})`}
 let lr=-1;function updRoar(){const r=Math.round(roarM*100);if(r===lr)return;lr=r;$('roar').style.setProperty('--r',roarM);$('roar').classList.toggle('ready',roarM>=1);$('rl').textContent=roarM>=1?'READY':r+'%'}
@@ -760,5 +760,5 @@ if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWork
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 }
 </script>
-<script type="module" src="online.js?v=2"></script>
+<script type="module" src="online.js?v=3"></script>
 </body></html>
