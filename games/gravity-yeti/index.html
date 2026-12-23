@@ -139,8 +139,9 @@ input{font:inherit;color:var(--ink);user-select:text;-webkit-user-select:text;to
 .rl{list-style:none;padding:0;display:grid;gap:6px}
 .rl li{display:flex;align-items:center;gap:10px;background:#0006;border-radius:14px;padding:8px 12px;font-size:16px;text-align:left}
 .rl li .rk{width:30px;font-weight:900;color:var(--ice);text-align:center;flex:none;font-variant-numeric:tabular-nums}
-.rl li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.rl li .sc{font-size:20px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.rl li .pn{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.rl li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rl li .pts{flex:none;font-size:15px;font-weight:900;color:var(--gold);background:#ffd84a1f;border:1px solid #ffd84a55;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
 .rl li.top1{background:#ffd84a22;border:2px solid #ffd84a66}
 .rl li.top1 .rk{color:var(--gold)}
 .rl li.mine{outline:2px solid var(--ice)}
@@ -760,5 +761,5 @@ if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWork
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 }
 </script>
-<script type="module" src="online.js?v=3"></script>
+<script type="module" src="online.js?v=4"></script>
 </body></html>

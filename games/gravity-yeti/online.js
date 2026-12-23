@@ -177,6 +177,8 @@ $('pcancel').onclick = () => { $('prof').hidden = true };
 $('pout').onclick = async () => { await signOut(auth); $('prof').hidden = true; ga('gy_sign_out') };
 
 /* ---------- World Ranking ---------- */
+// player name with the score right beside it
+function who(name, score) { const w = el('span', 'pn'); w.append(el('span', 'nm', name), el('span', 'pts', score + ' pts')); return w }
 async function worldList(target) {
   const k = ym(), wl = $('wl'); wl.textContent = '';
   const head = el('li', 'note', 'Loading…'); wl.append(head);
@@ -187,7 +189,7 @@ async function worldList(target) {
     snap.forEach(d => {
       const r = d.data(), li = el('li', (i === 0 ? 'top1' : '') + (user && d.id === user.uid ? ' mine' : '')); i++;
       if (user && d.id === user.uid) meIn = true;
-      li.append(el('span', 'rk', i === 1 ? '🥇' : i === 2 ? '🥈' : i === 3 ? '🥉' : String(i)), avEl(r.photo), el('span', 'nm', r.name || 'Player'), el('span', 'sc', String(r.score)));
+      li.append(el('span', 'rk', i === 1 ? '🥇' : i === 2 ? '🥈' : i === 3 ? '🥉' : String(i)), avEl(r.photo), who(r.name || 'Player', r.score));
       if (isAdmin()) {
         const x = el('button', 'del', 'Remove'); x.type = 'button';
         x.onclick = async () => {
@@ -200,7 +202,7 @@ async function worldList(target) {
       wl.append(li);
     });
     if (!i) wl.append(el('li', 'note', 'No scores yet this month. Be the first!'));
-    if (user && !meIn && my.m) { const li = el('li', 'mine'); li.append(el('span', 'rk', String(my.rank || '–')), avEl(myPhoto()), el('span', 'nm', 'You'), el('span', 'sc', String(my.m))); wl.append(li) }
+    if (user && !meIn && my.m) { const li = el('li', 'mine'); li.append(el('span', 'rk', String(my.rank || '–')), avEl(myPhoto()), who('You', my.m)); wl.append(li) }
     if (!user) {
       const li = el('li', 'note'), b = el('button', 'lnk', 'Sign in with Google to join');
       b.type = 'button'; b.onclick = async () => { await signIn() }; li.append(b); wl.append(li);
