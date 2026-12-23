@@ -98,13 +98,15 @@ async function draw(cv, d, prize, icon, photo) {
   ctx.restore();
   const ring = ctx.createLinearGradient(0, py - ph, 0, py + ph); ring.addColorStop(0, RK.hi); ring.addColorStop(.5, RK.mid); ring.addColorStop(1, RK.lo);
   ctx.strokeStyle = ring; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(W / 2, py, ph + 8, 0, 7); ctx.stroke();
-  if (rank === 1) crown(ctx, W / 2, py - ph - 6, story ? 190 : 150); else medal(ctx, W / 2, py - ph - 4, story ? 58 : 48);
+  if (rank === 1) crown(ctx, W / 2, py - ph - 6, story ? 190 : 150);
   [[-1.25, -.55, 26], [1.3, -.35, 20], [-1.2, .7, 18], [1.25, .75, 28], [1.05, -1.0, 14], [-1.0, -1.05, 16]].forEach(([x, y, r]) => star(ctx, W / 2 + x * ph, py + y * ph, r, RK.hi));
-  // rank badge
-  ctx.fillStyle = RK.mid; ctx.beginPath(); ctx.arc(W / 2 + ph * .72, py + ph * .72, story ? 64 : 52, 0, 7); ctx.fill();
-  ctx.fillStyle = RK.dark; ctx.font = `400 ${story ? 64 : 52}px Anton`; ctx.fillText('#' + rank, W / 2 + ph * .72, py + ph * .72 + 3);
+  if (rank === 1) {
+    // #1 badge
+    ctx.fillStyle = RK.mid; ctx.beginPath(); ctx.arc(W / 2 + ph * .72, py + ph * .72, story ? 64 : 52, 0, 7); ctx.fill();
+    ctx.fillStyle = RK.dark; ctx.font = `400 ${story ? 64 : 52}px Anton`; ctx.fillText('#1', W / 2 + ph * .72, py + ph * .72 + 3);
+  } else medal(ctx, W / 2, py + ph + (story ? 40 : 34), story ? 58 : 48);  // 2nd / 3rd: medal at the bottom of the picture
   // name and score
-  const ny = py + ph + (story ? 150 : 120);
+  const ny = py + ph + (story ? 150 : 120) + (rank > 1 ? (story ? 30 : 22) : 0);
   fit(ctx, d.name.toUpperCase(), '400 #px Anton', story ? 128 : 104, W - 140);
   ctx.fillStyle = '#fff'; ctx.shadowColor = '#000a'; ctx.shadowBlur = 20; ctx.fillText(d.name.toUpperCase(), W / 2, ny); ctx.shadowBlur = 0;
   const st = d.score + ' POINTS'; ctx.font = `400 ${story ? 66 : 56}px Anton`; const sw = ctx.measureText(st).width + 90, sh = story ? 104 : 90, sy = ny + (story ? 95 : 78);
