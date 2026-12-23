@@ -107,12 +107,14 @@ async function checkWin(u) {
   const k = ym(-1), seen = 'gy_won_' + k;
   try { if (localStorage.getItem(seen)) return } catch (e) {}
   let w = null; try { const s = await getDoc(doc(db, 'winners', String(k))); w = s.exists() ? s.data() : null } catch (e) {}
-  if (!w || w.uid !== u.uid) return;
+  const me = w && (w.top || [w]).find(x => x.uid === u.uid);
+  if (!me) return;
+  const r = me.rank || 1;
   const ov = el('div', 'ov'); ov.id = 'won'; ov.style.zIndex = 5;
   const c = el('div', 'card');
-  const t = el('h2', '', '👑 You won!');
-  const p = el('p', '', 'You are the Gravity Yeti champion for ' + monthName(k) + ' with ' + w.score + ' points. Your winner post is ready: share it on Instagram and tag @arunpoudeldm.');
-  const go = el('a', 'go', 'See my winner post'); go.href = 'winner/?m=' + k; go.style.textDecoration = 'none';
+  const t = el('h2', '', r === 1 ? '👑 You won!' : r === 2 ? '🥈 You came 2nd!' : '🥉 You came 3rd!');
+  const p = el('p', '', (r === 1 ? 'You are the Gravity Yeti champion' : 'You finished #' + r + ' on Gravity Yeti') + ' for ' + monthName(k) + ' with ' + me.score + ' points. Your post is ready: share it on Instagram and tag @arunpoudeldm.');
+  const go = el('a', 'go', 'See my post'); go.href = 'winner/?m=' + k + '&rank=' + r; go.style.textDecoration = 'none';
   const later = el('button', 'go2', 'Later'); later.type = 'button';
   const done = () => { try { localStorage.setItem(seen, '1') } catch (e) {} ov.remove() };
   go.addEventListener('click', done); later.onclick = done;

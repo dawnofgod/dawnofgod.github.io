@@ -33,11 +33,15 @@ h1 span{color:var(--gold)}
 .steps{text-align:left;display:grid;gap:8px;background:#0005;border-radius:18px;padding:16px 18px;line-height:1.45;font-size:15px}
 .steps b{color:var(--gold)}
 .note{opacity:.75;font-size:14px}
+.ranks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ranks a{padding:8px 16px;border-radius:999px;border:2px solid #fff3;color:inherit;text-decoration:none;font-weight:800}
+.ranks a[aria-current]{background:#ffffff1f;border-color:var(--gold)}
 .back{color:var(--ice);font-weight:800}
 #err{color:#ff8fa3}
 </style></head><body>
 <main>
-  <h1>Gravity Yeti <span>Monthly Champion</span></h1>
+  <h1>Gravity Yeti <span id="ttl">Monthly Champion</span></h1>
+  <nav class="ranks" aria-label="Top 3"><a id="r1">🥇 1st</a><a id="r2">🥈 2nd</a><a id="r3">🥉 3rd</a></nav>
   <p class="lead" id="lead">Loading the champion…</p>
   <div class="tabs" role="group" aria-label="Image size"><button id="tPost" aria-pressed="true">Post</button><button id="tStory" aria-pressed="false">Story</button></div>
   <div class="prev"><canvas id="post" width="1080" height="1350" aria-label="Winner post"></canvas><canvas id="story" width="1080" height="1920" aria-label="Winner story" hidden></canvas></div>
@@ -54,5 +58,5 @@ h1 span{color:var(--gold)}
   <p id="err" role="alert"></p>
   <a class="back" href="../">▶ Play Gravity Yeti</a>
 </main>
-<script type="module" src="winner.js?v=1"></script>
+<script type="module" src="winner.js?v=3"></script>
 </body></html>

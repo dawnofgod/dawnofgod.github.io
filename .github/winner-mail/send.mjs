@@ -35,56 +35,61 @@ const wref = db.doc('winners/' + month);
 const old = await wref.get();
 if (old.exists && old.data().emailedAt && !testTo) { console.log('Already emailed for this month.'); process.exit(0) }
 
-const top = await db.collection('boards/gy-' + month + '/players').orderBy('score', 'desc').limit(1).get();
-let demo = false;
-if (top.empty) {
+const top = await db.collection('boards/gy-' + month + '/players').orderBy('score', 'desc').limit(3).get();
+let list = top.docs.map((d, i) => ({ uid: d.id, rank: i + 1, ...d.data() }));
+if (!list.length) {
   if (!testTo) { console.log('No scores this month.'); process.exit(0) }
-  demo = true; console.log('No scores yet: the test email uses a sample winner.');
+  list = [{ uid: 'demo', rank: 1, name: 'Sample Champion', photo: 'av:0', score: 412, demo: true }];
+  console.log('No scores yet: the test email uses a sample winner.');
 }
-const p = demo ? { id: 'demo', data: () => ({ name: 'Sample Champion', photo: 'av:0', score: 412 }) } : top.docs[0], w = p.data();
-const winner = { uid: p.id, name: w.name, photo: w.photo, score: w.score, month };
-if (!testTo) await wref.set(winner, { merge: true });
-console.log('Winner:', w.name, w.score);
+const pub = list.map(w => ({ uid: w.uid, rank: w.rank, name: w.name, photo: w.photo, score: w.score }));
+if (!testTo) await wref.set({ month, ...pub[0], top: pub }, { merge: true });
+let prizes = {}; try { prizes = JSON.parse(fs.readFileSync('games/gravity-yeti/prize.json', 'utf8')) } catch (e) {}
 
-const em = demo ? null : await db.doc('emails/' + p.id).get();
-const to = testTo || (em && em.exists ? em.data().email : '');
-let prize = ''; try { prize = (JSON.parse(fs.readFileSync('games/gravity-yeti/prize.json', 'utf8')).prize || '').trim() } catch (e) {}
-
-// render the post and story on the live winner page
 const browser = await chromium.launch();
-const page = await browser.newPage();
-await page.goto(SITE + '/winner/?m=' + month + (demo ? '&demo=1&name=' + encodeURIComponent(w.name) + '&score=' + w.score : ''), { waitUntil: 'networkidle' });
-const ok = await page.evaluate(() => window.__ready);
-if (!ok) throw new Error('Winner page could not draw the pictures');
-const png = async k => Buffer.from((await page.evaluate(k => window.__png(k), k)).split(',')[1], 'base64');
-const post = await png('post'), story = await png('story');
-await browser.close();
-
 const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL, pass: process.env.GMAIL_APP_PASSWORD } });
-const mname = monthName(month), link = SITE + '/winner/?m=' + month;
+const mname = monthName(month);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const PLACE = { 1: ['🏆', 'Champion', '#1', 'You won'], 2: ['🥈', '2nd place', '#2', 'You came 2nd'], 3: ['🥉', '3rd place', '#3', 'You came 3rd'] };
+let sent = 0;
 
-if (!to) {
-  await mail.sendMail({ from: `Arun Poudel <${GMAIL}>`, to: GMAIL, subject: `Gravity Yeti ${mname} winner: ${w.name} (no email saved)`,
-    text: `${w.name} won ${mname} with ${w.score} points, but no email address is saved for them.\nWinner page: ${link}`,
-    attachments: [{ filename: 'winner-post.png', content: post }, { filename: 'winner-story.png', content: story }] });
-  console.log('No winner email saved; sent the pictures to Arun instead.');
-} else {
+for (const w of list) {
+  const [medal, word, num, head] = PLACE[w.rank];
+  const prize = String((w.rank === 1 ? prizes.prize : prizes['prize' + w.rank]) || '').trim();
+  const link = SITE + '/winner/?m=' + month + '&rank=' + w.rank;
+  // render this player's post and story on the live winner page
+  const page = await browser.newPage();
+  await page.goto(link + (w.demo ? '&demo=1&name=' + encodeURIComponent(w.name) + '&score=' + w.score : ''), { waitUntil: 'networkidle' });
+  if (!(await page.evaluate(() => window.__ready))) throw new Error('Winner page could not draw the pictures for rank ' + w.rank);
+  const png = async k => Buffer.from((await page.evaluate(k => window.__png(k), k)).split(',')[1], 'base64');
+  const post = await png('post'), story = await png('story');
+  await page.close();
+  const files = [{ filename: `gravity-yeti-${w.rank === 1 ? 'champion' : 'rank' + w.rank}-${month}-post.png`, content: post },
+                 { filename: `gravity-yeti-${w.rank === 1 ? 'champion' : 'rank' + w.rank}-${month}-story.png`, content: story }];
+
+  const em = w.demo ? null : await db.doc('emails/' + w.uid).get();
+  const to = testTo || (em && em.exists ? em.data().email : '');
+  if (!to) {
+    await mail.sendMail({ from: `Arun Poudel <${GMAIL}>`, to: GMAIL, subject: `Gravity Yeti ${mname} ${word}: ${w.name} (no email saved)`,
+      text: `${w.name} finished ${num} in ${mname} with ${w.score} points, but no email address is saved for them.\nTheir page: ${link}`, attachments: files });
+    console.log(num, 'no email saved; sent the pictures to Arun instead.');
+    continue;
+  }
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111;line-height:1.55">
-  <h1 style="margin:0 0 8px;font-size:26px">🏆 You won, ${esc(w.name)}!</h1>
-  <p>Congratulations! You finished <b>#1 on the Gravity Yeti World Ranking for ${mname}</b> with <b>${w.score} points</b>.</p>
+  <h1 style="margin:0 0 8px;font-size:26px">${medal} ${head}, ${esc(w.name)}!</h1>
+  <p>Congratulations! You finished <b>${num} on the Gravity Yeti World Ranking for ${mname}</b> with <b>${w.score} points</b>.</p>
   ${prize ? `<p>🎁 Your prize: <b>${esc(prize)}</b>. I'll contact you to send it.</p>` : ''}
-  <p>Your winner post and story are attached. Please:</p>
+  <p>Your ${word === 'Champion' ? 'winner' : word} post and story are attached. Please:</p>
   <ol><li>Share the post or story on Instagram.</li><li>Tag <b>@arunpoudeldm</b>.</li><li>I'll share it on my story!</li></ol>
-  <p><a href="${link}" style="display:inline-block;background:#ffd84a;color:#2a1600;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Open my winner post</a></p>
+  <p><a href="${link}" style="display:inline-block;background:#ffd84a;color:#2a1600;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Open my post</a></p>
   <p>Keep playing: a new champion is crowned every month.<br>— Arun Poudel</p></div>`;
   await mail.sendMail({
     from: `Arun Poudel <${GMAIL}>`, to, bcc: testTo ? undefined : GMAIL, replyTo: GMAIL,
-    subject: `🏆 You won Gravity Yeti — ${mname} Champion!`,
-    text: `Congratulations ${w.name}! You finished #1 on the Gravity Yeti World Ranking for ${mname} with ${w.score} points.${prize ? '\nYour prize: ' + prize + '. I will contact you to send it.' : ''}\n\nYour winner post and story are attached. Share them on Instagram and tag @arunpoudeldm — I'll share it on my story!\n\n${link}\n\n— Arun Poudel`,
-    html,
-    attachments: [{ filename: `gravity-yeti-champion-${month}-post.png`, content: post }, { filename: `gravity-yeti-champion-${month}-story.png`, content: story }]
+    subject: `${medal} ${head} on Gravity Yeti — ${mname} ${word}!`,
+    text: `Congratulations ${w.name}! You finished ${num} on the Gravity Yeti World Ranking for ${mname} with ${w.score} points.${prize ? '\nYour prize: ' + prize + '. I will contact you to send it.' : ''}\n\nYour post and story are attached. Share them on Instagram and tag @arunpoudeldm — I'll share it on my story!\n\n${link}\n\n— Arun Poudel`,
+    html, attachments: files
   });
-  console.log('Email sent to', testTo ? 'test address' : 'winner');
+  sent++; console.log(num, 'email sent', testTo ? '(test)' : '');
 }
-if (!testTo) await wref.set({ emailedAt: admin.firestore.FieldValue.serverTimestamp(), emailed: !!to }, { merge: true });
+await browser.close();
+if (!testTo) await wref.set({ emailedAt: admin.firestore.FieldValue.serverTimestamp(), emailed: sent }, { merge: true });
