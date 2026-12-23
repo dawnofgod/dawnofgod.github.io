@@ -275,43 +275,72 @@
     });
   })();
 
-  /* DoseMate promo pop-up (runs until 5 Jan 2027, shows again at most every 3 days) */
+  /* Gravity Yeti promo pop-up (runs until 5 Jan 2027, shows again at most every 3 days).
+     During Christmas it starts as a gift to open; after Christmas it shows the game straight away. */
   (function () {
     var END = new Date('2027-01-05T00:00:00+05:45').getTime();
     var GAP = 3 * 24 * 60 * 60 * 1000;
-    if (Date.now() > END || /\/tools\/dosemate\//.test(location.pathname)) return;
-    var last = 0; try { last = +localStorage.getItem('dm-promo') || 0; } catch (e) {}
+    var KEY = 'yeti-promo';
+    if (Date.now() > END || /\/games\//.test(location.pathname)) return;
+    var last = 0; try { last = +localStorage.getItem(KEY) || 0; } catch (e) {}
     if (Date.now() - last < GAP) return;
+    var xmas = root.classList.contains('xmas');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var GAME = '/games/gravity-yeti/';
+    var ICON = '/games/gravity-yeti/icon-192.png';
     var wrap = document.createElement('div');
     wrap.className = 'promo'; wrap.hidden = true;
     wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'promoTitle');
     wrap.innerHTML =
-      '<div class="promo-card">' +
+      '<div class="promo-card' + (xmas ? ' promo-giftmode' : '') + '">' +
         '<button type="button" class="promo-x" aria-label="Close">&times;</button>' +
-        '<span class="promo-badge">New app</span>' +
-        '<img class="promo-icon" src="/assets/img/apps/dosemate-icon-192.png" width="96" height="96" alt="DoseMate app icon">' +
-        '<h2 id="promoTitle">DoseMate</h2>' +
-        '<p class="promo-tag">Never miss a dose. Never run out.</p>' +
-        '<p class="promo-text">Free medicine reminder app made in Nepal. Alarms for every dose, alerts before your medicine runs out. Nepali &amp; English.</p>' +
-        '<a class="btn btn-y promo-dl" href="https://dosemate-nepal.vercel.app/install" rel="noopener" data-track="dosemate_download">Download free</a>' +
-        '<a class="promo-more" href="/tools/dosemate/">See details</a>' +
+        '<div class="promo-stage promo-gift-stage">' +
+          '<span class="promo-badge">🎄 A gift for you</span>' +
+          '<button type="button" class="promo-giftbtn" aria-label="Open the gift">' +
+            '<span class="gift" style="--gift:#d62828"><span class="gift-logo"><img src="' + ICON + '" alt=""></span><span class="gift-spark"></span><span class="gift-box"></span><span class="gift-lid"></span></span>' +
+          '</button>' +
+          '<h2 id="promoTitle">Merry Christmas!</h2>' +
+          '<p class="promo-text">Something fun is waiting inside. Tap the gift to open it.</p>' +
+          '<button type="button" class="btn btn-y promo-dl promo-opengift">🎁 Open gift</button>' +
+        '</div>' +
+        '<div class="promo-stage promo-reveal"' + (xmas ? ' hidden' : '') + '>' +
+          '<span class="promo-badge">New game</span>' +
+          '<img class="promo-icon" src="' + ICON + '" width="96" height="96" alt="Gravity Yeti game icon">' +
+          '<h2' + (xmas ? '' : ' id="promoTitle"') + '>Gravity Yeti</h2>' +
+          '<p class="promo-tag">Flip gravity. Outrun the avalanche.</p>' +
+          '<p class="promo-text">Run on the floor or ceiling of Himalayan ice caves and escape the avalanche. Free to play on your phone or computer.</p>' +
+          '<a class="btn btn-y promo-dl promo-play" href="' + GAME + '" data-track="game_play_gravity_yeti_popup">▶ Play now</a>' +
+          '<a class="promo-more" href="/tools/#games">See all games</a>' +
+        '</div>' +
       '</div>';
+    if (!xmas) wrap.querySelector('.promo-gift-stage').remove();
     document.body.appendChild(wrap);
+    var card = wrap.querySelector('.promo-card');
     function close() {
-      wrap.classList.remove('show'); document.documentElement.classList.remove('promo-open');
+      wrap.classList.remove('show'); root.classList.remove('promo-open');
       setTimeout(function () { wrap.hidden = true; }, 250);
     }
-    function remember() { try { localStorage.setItem('dm-promo', String(Date.now())); } catch (e) {} }
-    wrap.querySelector('.promo-x').addEventListener('click', function () { try { if (window.gtag) gtag('event', 'dosemate_popup_close'); } catch (e) {} close(); });
+    function reveal() {
+      var g = wrap.querySelector('.promo-gift-stage'), r = wrap.querySelector('.promo-reveal');
+      if (g) g.hidden = true; r.hidden = false; card.classList.add('revealed');
+      var p = wrap.querySelector('.promo-play'); if (p) p.focus({ preventScroll: true });
+    }
+    function openGift() {
+      if (card.classList.contains('opening')) return;
+      try { if (window.gtag) gtag('event', 'yeti_gift_open'); } catch (e) {}
+      if (reduce) { reveal(); return; }
+      card.classList.add('opening');
+      setTimeout(reveal, 1200);
+    }
+    $$('.promo-giftbtn, .promo-opengift', wrap).forEach(function (b) { b.addEventListener('click', openGift); });
+    wrap.querySelector('.promo-x').addEventListener('click', function () { try { if (window.gtag) gtag('event', 'yeti_popup_close'); } catch (e) {} close(); });
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wrap.hidden) close(); });
-    wrap.querySelector('.promo-dl').addEventListener('click', function () { setTimeout(close, 400); });
-    wrap.querySelector('.promo-more').addEventListener('click', function () { try { if (window.gtag) gtag('event', 'dosemate_popup_details'); } catch (e) {} });
     setTimeout(function () {
-      wrap.hidden = false; remember();
-      requestAnimationFrame(function () { wrap.classList.add('show'); document.documentElement.classList.add('promo-open'); });
-      try { if (window.gtag) gtag('event', 'dosemate_popup_view'); } catch (e) {}
-      var b = wrap.querySelector('.promo-dl'); if (b) b.focus({ preventScroll: true });
+      wrap.hidden = false; try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+      requestAnimationFrame(function () { wrap.classList.add('show'); root.classList.add('promo-open'); });
+      try { if (window.gtag) gtag('event', 'yeti_popup_view'); } catch (e) {}
+      var f = wrap.querySelector(xmas ? '.promo-opengift' : '.promo-play'); if (f) f.focus({ preventScroll: true });
     }, 1500);
   })();
 

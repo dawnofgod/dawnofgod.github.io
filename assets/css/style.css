@@ -836,3 +836,15 @@ html.promo-open { overflow: hidden; }
 @keyframes gift-spark { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.4); } }
 .xmas .hero h1, .xmas .page-hero h1 { line-height: 1.14; }
 .app-card-top small b { display: inline; font-size: inherit; color: var(--y); }
+
+/* Pop-up: gift that opens to reveal the game */
+.promo-giftbtn { display: block; margin: 6px auto 14px; padding: 0; border: 0; background: none; cursor: pointer; }
+.promo .gift { width: 150px; height: 150px; }
+.promo .gift-logo img { border-radius: 28px; }
+.promo-giftmode:not(.opening) .gift { animation: gift-wiggle 1.4s ease-in-out infinite; }
+.promo .opening .gift-spark { box-shadow: 0 -70px 0 #ffc300, 50px -50px 0 #e63946, 70px 0 0 #2ecc71, 50px 50px 0 #fff, -50px -50px 0 #2ecc71, -70px 0 0 #ffc300, -50px 50px 0 #e63946; }
+.promo-stage[hidden] { display: none; }
+.revealed .promo-reveal { animation: promo-pop .45s cubic-bezier(.2,1.3,.4,1); }
+@keyframes promo-pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+.promo-play { width: 100%; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .promo-giftmode .gift, .revealed .promo-reveal { animation: none !important; } }
