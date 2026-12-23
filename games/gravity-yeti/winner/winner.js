@@ -104,9 +104,9 @@ async function draw(cv, d, prize, icon, photo) {
     // #1 badge
     ctx.fillStyle = RK.mid; ctx.beginPath(); ctx.arc(W / 2 + ph * .72, py + ph * .72, story ? 64 : 52, 0, 7); ctx.fill();
     ctx.fillStyle = RK.dark; ctx.font = `400 ${story ? 64 : 52}px Anton`; ctx.fillText('#1', W / 2 + ph * .72, py + ph * .72 + 3);
-  } else medal(ctx, W / 2, py + ph + (story ? 40 : 34), story ? 58 : 48);  // 2nd / 3rd: medal at the bottom of the picture
+  } else medal(ctx, W / 2 + ph * .72, py + ph * .72 + (story ? 14 : 12), story ? 62 : 52);  // 2nd / 3rd: medal where the #1 badge sits
   // name and score
-  const ny = py + ph + (story ? 150 : 120) + (rank > 1 ? (story ? 30 : 22) : 0);
+  const ny = py + ph + (story ? 150 : 120);
   fit(ctx, d.name.toUpperCase(), '400 #px Anton', story ? 128 : 104, W - 140);
   ctx.fillStyle = '#fff'; ctx.shadowColor = '#000a'; ctx.shadowBlur = 20; ctx.fillText(d.name.toUpperCase(), W / 2, ny); ctx.shadowBlur = 0;
   const st = d.score + ' POINTS'; ctx.font = `400 ${story ? 66 : 56}px Anton`; const sw = ctx.measureText(st).width + 90, sh = story ? 104 : 90, sy = ny + (story ? 95 : 78);
