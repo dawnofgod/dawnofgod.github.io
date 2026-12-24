@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const audio = $('audio'), list = $('list'), seek = $('seek');
 let songs = [];        // {id, name, dur, blob, bad} in play order
 let cur = null;        // id of the current song
-let url = null, want = false, seeking = false, resumeAt = 0;
+let url = null, want = false, seeking = false;
 
 /* ---------- saving: songs stay in this browser (IndexedDB) ---------- */
 const dbp = new Promise((ok, no) => {
@@ -23,7 +23,6 @@ async function store(name, mode, fn) {
 }
 const putSong = s => store('songs', 'readwrite', o => o.put({id: s.id, name: s.name, dur: s.dur, blob: s.blob}));
 const saveOrder = () => store('meta', 'readwrite', o => o.put(songs.map(s => s.id), 'order')).catch(() => {});
-const savePlace = () => { try { localStorage.maalaPlace = JSON.stringify({cur, t: audio.currentTime || resumeAt}); } catch {} };
 
 /* ---------- helpers ---------- */
 const count = n => n + (n === 1 ? ' song' : ' songs');
@@ -101,7 +100,7 @@ function mark() { // everything that follows the current song and its details
 }
 function tick() {
   const d = isFinite(audio.duration) && audio.duration || songs[idx()]?.dur || 0;
-  const t = seeking ? seek.value / 1000 * d : audio.readyState ? audio.currentTime : resumeAt;
+  const t = seeking ? seek.value / 1000 * d : audio.readyState ? audio.currentTime : 0;
   if (!seeking) seek.value = d ? t / d * 1000 : 0;
   seek.style.setProperty('--p', seek.value / 10 + '%');
   seek.setAttribute('aria-valuetext', time(t) + ' / ' + time(d));
@@ -116,14 +115,14 @@ function showPlay() {
 }
 
 /* ---------- playing ---------- */
-function load(id, at = 0) {
-  cur = id; resumeAt = at;
+function load(id) {
+  cur = id;
   const s = songs[idx()], old = url;
   url = null;
   if (s) { url = URL.createObjectURL(s.blob); audio.src = url; }
   else { want = false; audio.removeAttribute('src'); audio.load(); }
   if (old) URL.revokeObjectURL(old);
-  mark(); tick(); showPlay(); savePlace();
+  mark(); tick(); showPlay();
 }
 function go() {
   want = true; showPlay();
@@ -135,19 +134,17 @@ function step(dir) { // next or previous, round and round, past files that canno
   for (let k = 0; k < n; k++) {
     i = (i + dir + n) % n;
     if (songs[i].bad) continue;
-    if (songs[i].id === cur) { resumeAt = 0; audio.currentTime = 0; } else load(songs[i].id);
+    if (songs[i].id === cur) audio.currentTime = 0; else load(songs[i].id);
     if (want) go();
     tick(); return;
   }
   want = false; showPlay();
 }
 const back = () => audio.currentTime > 4 ? (audio.currentTime = 0, tick()) : step(-1);
-const toggle = () => { if (!cur) return; if (want) { want = false; audio.pause(); showPlay(); savePlace(); } else go(); };
+const toggle = () => { if (!cur) return; if (want) { want = false; audio.pause(); showPlay(); } else go(); };
 $('play').onclick = toggle; $('skip').onclick = () => step(1); $('prev').onclick = back;
 audio.onended = () => { want = true; step(1); };
 audio.onloadedmetadata = () => {
-  if (resumeAt && resumeAt < audio.duration) audio.currentTime = resumeAt;
-  resumeAt = 0;
   const s = songs[idx()];
   if (s && !s.dur && isFinite(audio.duration)) { s.dur = audio.duration; putSong(s).catch(() => {}); mark(); }
   tick();
@@ -167,10 +164,8 @@ seek.oninput = () => { seeking = true; tick(); };
 seek.onchange = () => {
   seeking = false;
   if (audio.readyState && isFinite(audio.duration)) audio.currentTime = seek.value / 1000 * audio.duration;
-  tick(); savePlace();
+  tick();
 };
-setInterval(() => want && savePlace(), 3000);
-addEventListener('pagehide', savePlace);
 if ('mediaSession' in navigator) for (const [k, f] of [['play', go], ['pause', () => want && toggle()], ['nexttrack', () => step(1)], ['previoustrack', back], ['seekto', d => { audio.currentTime = d.seekTime; }]])
   try { navigator.mediaSession.setActionHandler(k, f); } catch {}
 addEventListener('keydown', e => {
@@ -191,7 +186,7 @@ async function add(files) {
     id: Date.now().toString(36) + i + Math.random().toString(36).slice(2, 7),
     name: f.name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim() || 'Song', dur: 0, blob: f}));
   songs.push(...fresh);
-  if (!cur) load(fresh[0].id);
+  if (!want) load(fresh[0].id); // show the song just added, unless another one is playing
   render();
   toast(all.length > ok.length ? `${count(ok.length)} added, ${all.length - ok.length} skipped (not a song file)` : `${count(ok.length)} added`);
   navigator.storage?.persist?.().catch(() => {});
@@ -306,14 +301,13 @@ list.addEventListener('keydown', e => {
 /* ---------- start: bring back the saved queue ---------- */
 render(); showPlay();
 (async () => {
-  let saved = [], order = [], at = {};
+  let saved = [], order = [];
   try { saved = await store('songs', 'readonly', o => o.getAll()); order = await store('meta', 'readonly', o => o.get('order')) || []; } catch {}
-  try { at = JSON.parse(localStorage.maalaPlace || '{}'); } catch {}
   if (!saved.length) return;
   const pos = id => { const i = order.indexOf(id); return i < 0 ? 1e9 : i; };
   saved.sort((a, b) => pos(a.id) - pos(b.id));
   songs = [...saved, ...songs];
-  if (!cur) { const known = songs.some(s => s.id === at.cur); load(known ? at.cur : songs[0].id, known ? at.t || 0 : 0); }
+  if (!cur) load(songs[0].id); // every visit starts from the first song
   render(); tick();
 })();
 }
