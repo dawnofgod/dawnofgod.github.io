@@ -304,7 +304,7 @@ window.HWO = {
       o.textContent = '';
       o.append(document.createTextNode('🏆 New best this month! '), el('b', '', my.rank ? '#' + my.rank + ' in the world' : 'Saved'));
       ga('hws_score_saved', { score: r.score, rank: my.rank });
-    } catch (e) { o.textContent = 'Couldn’t save this score to the World Ranking.' }
+    } catch (e) { o.textContent = 'Couldn’t save this score to the World Ranking.' + (e && e.code ? ' (' + e.code + ')' : '') }
   },
   loadWorld() { worldHead(); worldList() },
   loadMine() { mineView(); if (user) loadMine().then(() => { if (!$('pmy').hidden) mineView() }) }
