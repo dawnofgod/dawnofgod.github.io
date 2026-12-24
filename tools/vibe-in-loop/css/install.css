@@ -1,0 +1,7 @@
+#install{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:#000a}
+#install>div{width:min(100%,380px);max-height:100%;overflow:auto;padding:26px 22px 18px;border-radius:24px;background:var(--panel);color:var(--ink);text-align:center;box-shadow:0 12px 40px #0008}
+#install img{display:block;width:88px;height:88px;margin:0 auto 12px;border-radius:20px}
+#install h2{font-size:24px}
+#install p{margin:6px 0 16px;color:var(--soft)}
+#install .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:25px;background:#c93420;color:#fff;font-weight:700;text-decoration:none}
+#install .later{min-height:44px;margin-top:6px;padding:0 16px;font-weight:600;color:var(--soft)}
