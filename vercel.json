@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "vibe.arunpoudel10.com.np" }],
+      "destination": "/tools/vibe-in-loop/",
+      "permanent": false
+    }
+  ]
+}
