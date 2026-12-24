@@ -1,5 +1,5 @@
 /* Himalaya Wingsuit online: Google sign-in, player card (shared with Arun's other games), World Ranking (monthly, Nepal time).
-   Uses its own boards (hws-YYYYMM, hws-all), its own run timer (hwsRuns) and its own winners (winners/hws-YYYYMM),
+   Uses its own boards (hwr-YYYYMM, hwr-all), its own run timer (hwsRuns) and its own winners (winners/hwr-YYYYMM),
    so Gravity Yeti's boards and records are never touched. */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
@@ -32,7 +32,8 @@ function ym(off = 0) {
   while (m < 1) { m += 12; y-- } while (m > 12) { m -= 12; y++ }
   return y * 100 + m;
 }
-const board = k => 'hws-' + k, ALL = 'hws-all';
+// ring scoring (1 ring = 1 point) uses new boards; the old distance boards hws-YYYYMM / hws-all stay saved untouched
+const board = k => 'hwr-' + k, ALL = 'hwr-all';
 const players = b => collection(db, 'boards', b, 'players');
 const monthName = k => new Date(Date.UTC(Math.floor(k / 100), k % 100 - 1, 15)).toLocaleDateString('en', { month: 'long', year: 'numeric' });
 function endsIn() {
@@ -108,14 +109,14 @@ function saveEmail(u) {
 async function checkWin(u) {
   const k = ym(-1), seen = 'hws_won_' + k;
   try { if (localStorage.getItem(seen)) return } catch (e) {}
-  let w = null; try { const s = await getDoc(doc(db, 'winners', 'hws-' + k)); w = s.exists() ? s.data() : null } catch (e) {}
+  let w = null; try { const s = await getDoc(doc(db, 'winners', 'hwr-' + k)); w = s.exists() ? s.data() : null } catch (e) {}
   const me = w && (w.top || [w]).find(x => x.uid === u.uid);
   if (!me) return;
   const r = me.rank || 1;
   const ov = el('div', 'ov'); ov.id = 'won'; ov.style.zIndex = 5;
   const c = el('div', 'card');
   const t = el('h2', '', r === 1 ? '👑 You won!' : r === 2 ? '🥈 You came 2nd!' : '🥉 You came 3rd!');
-  const p = el('p', '', (r === 1 ? 'You are the Himalaya Wingsuit champion' : 'You finished #' + r + ' on Himalaya Wingsuit') + ' for ' + monthName(k) + ' with ' + me.score.toLocaleString() + ' points. Check your email: Arun will contact you about your prize. Share it on Instagram and tag @arunpoudeldm.');
+  const p = el('p', '', (r === 1 ? 'You are the Himalaya Wingsuit champion' : 'You finished #' + r + ' on Himalaya Wingsuit') + ' for ' + monthName(k) + ' with ' + me.score.toLocaleString() + ' rings. Check your email: Arun will contact you about your prize. Share it on Instagram and tag @arunpoudeldm.');
   const go = el('button', 'go', 'Awesome!'); go.type = 'button';
   const done = () => { try { localStorage.setItem(seen, '1') } catch (e) {} ov.remove() };
   go.onclick = done;
@@ -208,7 +209,7 @@ $('pout').onclick = async () => { await signOut(auth); $('prof').hidden = true; 
 
 /* ---------- World Ranking ---------- */
 // player name with the score right beside it
-function who(name, score) { const w = el('span', 'pn'); w.append(el('span', 'nm', name), el('span', 'pts', Number(score || 0).toLocaleString() + ' pts')); return w }
+function who(name, score) { const w = el('span', 'pn'); w.append(el('span', 'nm', name), el('span', 'pts', Number(score || 0).toLocaleString() + (score === 1 ? ' ring' : ' rings'))); return w }
 async function worldList(target) {
   const k = ym(), wl = $('wl'); wl.textContent = '';
   const head = el('li', 'note', 'Loading…'); wl.append(head);
@@ -294,7 +295,7 @@ window.HWO = {
     o.textContent = 'Saving to World Ranking…';
     try {
       await runP;
-      const data = { name: myName(), photo: myPhoto(), score: r.score, dist: r.dist, rings: r.rings, closes: r.closes, at: serverTimestamp() };
+      const data = { name: myName(), photo: myPhoto(), score: r.score, dist: r.dist, closes: r.closes, at: serverTimestamp() };
       const b = writeBatch(db);
       b.set(doc(db, 'boards', board(ym()), 'players', user.uid), data);
       if (r.score > my.a) b.set(doc(db, 'boards', ALL, 'players', user.uid), data);

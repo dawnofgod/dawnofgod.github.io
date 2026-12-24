@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Himalaya Wingsuit</title>
-<meta name="claude:search" content="A 3D wingsuit flying game through Himalayan canyons. Drag or use arrow keys to steer, fly through glowing rings for speed boosts, squeeze through rock gates, dive under ice bridges, skim close to rocks for bonus points and grab prayer flags. Four zones from pine valley to an aurora night, rising speed, combo chains, shields and a saved high score. Opens with an animated logo intro. Sign in with Google to join a monthly World Ranking where the top 3 win prizes. Has a menu with leaderboards and settings to play your own songs from your phone. Works offline on phone and PC.">
+<meta name="claude:search" content="A 3D wingsuit flying game through Himalayan canyons. Drag or use arrow keys to steer, fly through glowing rings: each ring is 1 point and a speed boost, squeeze through rock gates, dive under ice bridges, skim close to rocks and grab prayer flags. Four zones from pine valley to an aurora night, rising speed, shields and a saved high score. Opens with an animated logo intro. Sign in with Google to join a monthly World Ranking where the top 3 win prizes. Has a menu with leaderboards and settings to play your own songs from your phone. Works offline on phone and PC.">
 <meta name="theme-color" content="#0d1b3a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -67,7 +67,7 @@ h3{font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
 #lbl li::before{content:counter(r);font-weight:900;color:var(--gold)}
 #lbl li b{font-size:18px}
 #lbl li.new{border-color:var(--gold);box-shadow:0 0 14px #ffd23f66}
-#lbl li.empty{display:block;text-align:center;opacity:.8}
+#lbl li.empty{display:block;text-align:center;opacity:.8;counter-increment:none}
 #lbl li.empty::before{content:none}
 .big{font-size:62px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold);text-shadow:0 4px 0 #0007}
 .nb{color:var(--gold);font-weight:900;letter-spacing:3px;animation:pulse .6s infinite alternate}
@@ -264,9 +264,9 @@ input{font:inherit;color:var(--ink);user-select:text;-webkit-user-select:text;to
     <section><h3>How to play</h3>
       <div class="how">
         <div><b>Drag anywhere</b> to steer your wingsuit (arrow keys or WASD on PC, or just move the mouse).</div>
-        <div>Fly through <b>golden rings</b> for points and a speed boost. Squeeze through <b>rock gates</b>, dive under <b>ice bridges</b> and hop over <b>ridges</b>.</div>
-        <div><b>Skim close to rocks</b> for CLOSE and INSANE bonuses. Touch the <b>prayer flags</b> for luck points. Grab the <b>blue orb</b> for a shield.</div>
-        <div>Every ring, skim and flag grows your <b>chain multiplier</b>. Hit a rock and the flight is over.</div>
+        <div>Fly through <b>golden rings</b>: each one is 1 point and a speed boost. Squeeze through <b>rock gates</b>, dive under <b>ice bridges</b> and hop over <b>ridges</b>.</div>
+        <div><b>Skim close to rocks</b> for CLOSE and INSANE thrills. Touch the <b>prayer flags</b> for luck. Grab the <b>blue orb</b> for a shield.</div>
+        <div><b>1 ring = 1 point.</b> Your score is how many rings you fly through. Hit a rock and the flight is over.</div>
       </div>
     </section>
     <button class="go2" id="setback">Back</button>
@@ -281,8 +281,9 @@ input{font:inherit;color:var(--ink);user-select:text;-webkit-user-select:text;to
 <div class="ov" id="over" hidden>
   <div class="dv" id="otitle">Crashed!</div>
   <div class="big" id="os">0</div>
+  <p class="small" id="osl">rings</p>
   <p class="nb" id="onb" hidden>NEW BEST!</p>
-  <div class="stats"><div><b id="om">0</b><span>Metres</span></div><div><b id="or">0</b><span>Rings</span></div><div><b id="oc">0</b><span>Close calls</span></div><div><b id="ox">0</b><span>Top chain</span></div></div>
+  <div class="stats"><div><b id="om">0</b><span>Metres</span></div><div><b id="oc">0</b><span>Close calls</span></div><div><b id="ox">0</b><span>Top chain</span></div></div>
   <div id="onl" aria-live="polite"></div>
   <div class="mm"><button class="go" id="again">Fly again</button><button class="go2" id="omenu">Menu</button></div>
 </div>
@@ -295,8 +296,10 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},ld=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 // one-time fresh start for the World Ranking (24 Dec 2026): scores from before it are set aside, not shown
 if(ld('hws_reset')!=='1'){try{['hws_best','hws_scores'].forEach(k=>{const v=localStorage.getItem(k);if(v!=null){localStorage.setItem(k+'_old',v);localStorage.removeItem(k)}});localStorage.setItem('hws_reset','1')}catch(e){}}
-let best=+ld('hws_best')||0,muted=ld('hws_mute')==='1',fxOff=ld('hws_fx')==='0',vibOn=ld('hws_vib')!=='0',musMode=ld('hws_mus')||'game',scores=[];
-try{scores=JSON.parse(ld('hws_scores')||'[]');if(!Array.isArray(scores))scores=[]}catch(e){scores=[]}
+// scores are rings (1 ring = 1 point). Old distance scores stay saved (hws_best_old / hws_scores_old).
+const oldBest=+ld('hws_best_old')||+ld('hws_best')||0;
+let best=+ld('hws_rbest')||0,muted=ld('hws_mute')==='1',fxOff=ld('hws_fx')==='0',vibOn=ld('hws_vib')!=='0',musMode=ld('hws_mus')||'game',scores=[];
+try{scores=JSON.parse(ld('hws_rscores')||'[]');if(!Array.isArray(scores))scores=[]}catch(e){scores=[]}
 let state='intro',paused=false;
 const vib=ms=>{if(vibOn&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 
@@ -400,11 +403,11 @@ function burst(x,y,c,n,sp){for(let i=0;i<n;i++){const a=R()*TAU,s=rr(.3,1)*sp;PT
 function crash(){if(P.inv>0)return false;const[sx,sy]=proj(P.x,P.y,PZ);
   if(P.shield){P.shield=0;P.inv=1.2;sfx.pop();vib(80);shake=10;flash=.6;flashC='#7fe7ff';burst(sx,sy,'#7fe7ff',30,420);pop('SHIELD SAVED YOU!','#7fe7ff',1);return true}
   P.alive=false;deadT=0;ts=.3;tsT=.6;shake=24;flash=.9;flashC='#ff4d4d';sfx.crash();vib([120,60,200]);burst(sx,sy,'#ffffff',40,520);burst(sx,sy,Z().rock,40,380);burst(sx,sy,'#ff7a1a',30,300);if(wind)wind.g.gain.setTargetAtTime(0,AC.currentTime,.2);return true}
-function skim(c,big){const k=1-clamp((c-PR)/.75,0,1),ins=c<PR+.2,pts=Math.round((ins?250:80+k*120)*mul());score+=pts;closes++;addChain();sfx.close(ins);vib(ins?30:15);pop((ins?'INSANE! +':'CLOSE! +')+pts,ins?'#ff4d4d':'#ffd23f',ins);if(ins){shake=Math.max(shake,5)}}
+function skim(c,big){const k=1-clamp((c-PR)/.75,0,1),ins=c<PR+.2;closes++;addChain();sfx.close(ins);vib(ins?30:15);pop(ins?'INSANE!':'CLOSE!',ins?'#ff4d4d':'#ffd23f',ins);if(ins){shake=Math.max(shake,5)}}
 function check(o){const px=P.x,py=P.y;let c=99;
-  if(o.t==='ring'){const d=Math.hypot(px-o.x,py-o.y);if(d<o.r){rings++;addChain();const pts=100*mul();score+=pts;boost=Math.min(16,boost+7);sfx.ring(chain);vib(12);const[sx,sy]=proj(o.x,o.y,PZ);burst(sx,sy,Z().ring,22,380);pop('+'+pts,Z().ring);flash=Math.max(flash,.18);flashC=Z().ring}else if(d<o.r+.6){}return}
+  if(o.t==='ring'){const d=Math.hypot(px-o.x,py-o.y);if(d<o.r){rings++;score=rings;addChain();boost=Math.min(16,boost+7);sfx.ring(chain);vib(12);const[sx,sy]=proj(o.x,o.y,PZ);burst(sx,sy,Z().ring,22,380);pop('+1 RING',Z().ring);flash=Math.max(flash,.18);flashC=Z().ring}else if(d<o.r+.6){}return}
   if(o.t==='orb'){if(Math.hypot(px-o.x,py-o.y)<1){P.shield=1;sfx.shield();pop('SHIELD!','#7fe7ff',1);vib(25);o.gone=1}return}
-  if(o.t==='flags'){const yc=o.y-o.sag*(1-(px/XW)**2);if(Math.abs(py-yc)<.8){const pts=150*mul();score+=pts;addChain();sfx.flags();pop('PRAYER FLAGS +'+pts,'#ffffff');o.hit=1}return}
+  if(o.t==='flags'){const yc=o.y-o.sag*(1-(px/XW)**2);if(Math.abs(py-yc)<.8){addChain();sfx.flags();pop('PRAYER FLAGS!','#ffffff');o.hit=1}return}
   if(o.t==='spire'){if(py<o.h){const f=py/o.h;c=Math.abs(px-(o.x+o.tip*f))-o.w/2*(1-f*.75)}else c=Math.hypot(Math.max(0,Math.abs(px-o.x-o.tip)-o.w*.12),py-o.h-.4)}
   else if(o.t==='gate'){c=Math.min(o.gw/2-Math.abs(px-o.gx),o.gh/2-Math.abs(py-o.gy))}
   else if(o.t==='bridge')c=o.h-py;
@@ -426,7 +429,7 @@ function update(dt){gt+=dt;const z=Z();
     if(chainT>0){chainT-=dt;if(chainT<=0)chain=0}
     if(wind&&!muted){wind.g.gain.setTargetAtTime(fxOff?0:.04+.0035*(v-20)+(boost>3?.05:0),AC.currentTime,.1);wind.f.frequency.setTargetAtTime(380+v*14,AC.currentTime,.1)}
   }else{v*=Math.pow(.25,dt);deadT+=dt/Math.max(ts,.3);if(deadT>1.7)return gameOver()}
-  const step=v*dt;travel+=step;if(P.alive)score+=step;
+  const step=v*dt;travel+=step;
   const nz2=Math.floor(travel/ZLEN);if(nz2!==zone){zone=nz2;mkGrad()}
   if(zone!==zoneShown&&travel>20){zoneShown=zone;banner={t:Z().n,dv:Z().dv,l:2.6};sfx.zone()}
   while(nextAt<travel+ZMAX)spawnPattern();
@@ -529,16 +532,16 @@ function render(rdt){X.setTransform(DPR,0,0,DPR,0,0);let ox=0,oy=0;if(shake>0&&!
 
 /* ---------- HUD & flow ---------- */
 function hud(){const d=Math.floor(travel),s=Math.floor(score),m=mul(),kh=Math.round(v*3.6),key=d+'|'+s+'|'+m+'|'+kh+'|'+P.shield;if(key===lastHud)return;lastHud=key;
-  $('dist').innerHTML=d+'<small>m</small>';$('sc').textContent=s.toLocaleString();$('mul').textContent=m>1?'x'+m:'';$('spd').textContent=kh+' km/h';$('shd').textContent=P.shield?'◈ SHIELD':''}
+  $('dist').innerHTML=s+'<small>'+(s===1?'ring':'rings')+'</small>';$('sc').textContent=d.toLocaleString()+' m';$('mul').textContent='';$('spd').textContent=kh+' km/h';$('shd').textContent=P.shield?'◈ SHIELD':''}
 const OV=['menu','lb','set','pause','over'];
 function show(id){OV.forEach(o=>$(o).hidden=o!==id)}
 function start(){au();reset();state='play';paused=false;show(null);['acct','prof'].forEach(k=>$(k).hidden=true);if(window.HWO)HWO.runStart();$('hud').hidden=false;lastHud='';
   if(mineOn()&&songWant){try{songEl.currentTime=0}catch(e){}playSong(si)}mpUI();nt=0;step=0;hud()}
 let lastEntry=0;
 function gameOver(){state='over';const s=Math.floor(score),m=Math.floor(travel);if(wind)wind.g.gain.setTargetAtTime(0,AC.currentTime,.1);if(mineOn()){songWant=false;songEl.pause()}
-  const nb=s>best;if(nb){best=s;sv('hws_best',s)}
-  if(s>0){const e={s,m,d:Date.now()};scores.push(e);scores.sort((a,b)=>b.s-a.s||a.d-b.d);scores=scores.slice(0,10);sv('hws_scores',JSON.stringify(scores));lastEntry=e.d}
-  $('os').textContent=s.toLocaleString();$('onb').hidden=!nb;$('om').textContent=m;$('or').textContent=rings;$('oc').textContent=closes;$('ox').textContent=topChain;$('otitle').textContent=pick(['Crashed!','Rock wins!','Ouch!','Wipeout!']);
+  const nb=s>best;if(nb){best=s;sv('hws_rbest',s)}
+  if(s>0){const e={s,m,d:Date.now()};scores.push(e);scores.sort((a,b)=>b.s-a.s||a.d-b.d);scores=scores.slice(0,10);sv('hws_rscores',JSON.stringify(scores));lastEntry=e.d}
+  $('os').textContent=s.toLocaleString();$('osl').textContent=s===1?'ring':'rings';$('onb').hidden=!nb;$('om').textContent=m;$('oc').textContent=closes;$('ox').textContent=topChain;$('otitle').textContent=pick(['Crashed!','Rock wins!','Ouch!','Wipeout!']);
   if(window.HWO)HWO.runEnd({score:s,dist:m,rings,closes});else $('onl').textContent='';
   $('hud').hidden=true;show('over');$('again').focus({preventScroll:true})}
 function showMenu(){state='menu';paused=false;$('hud').hidden=true;if(wind&&AC)wind.g.gain.setTargetAtTime(0,AC.currentTime,.1);$('mbest').textContent=best.toLocaleString();mpUI();show('menu');$('play').focus({preventScroll:true})}
@@ -588,7 +591,8 @@ setMute(muted);
 /* ---------- buttons ---------- */
 $('play').onclick=()=>{if(!(window.HWO&&HWO.beforePlay(start)))start()};$('again').onclick=start;$('omenu').onclick=showMenu;
 $('olb').onclick=()=>{const ol=$('lbl');ol.textContent='';if(!scores.length){const li=document.createElement('li');li.className='empty';li.textContent='No flights yet. Jump off a mountain!';ol.append(li)}
-  scores.forEach(e=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span'),d=document.createElement('span');b.textContent=e.s.toLocaleString();t.textContent=(e.m||0)+' m';d.textContent=new Date(e.d).toLocaleDateString(undefined,{month:'short',day:'numeric'});li.append(b,t,d);if(e.d===lastEntry)li.classList.add('new');ol.append(li)});show('lb');$('tw').click()};
+  if(oldBest){const li=document.createElement('li');li.className='empty';li.textContent='Old best (distance scoring): '+oldBest.toLocaleString();ol.append(li)}
+  scores.forEach(e=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span'),d=document.createElement('span');b.textContent=e.s.toLocaleString()+(e.s===1?' ring':' rings');t.textContent=(e.m||0)+' m';d.textContent=new Date(e.d).toLocaleDateString(undefined,{month:'short',day:'numeric'});li.append(b,t,d);if(e.d===lastEntry)li.classList.add('new');ol.append(li)});show('lb');$('tw').click()};
 $('tmy').onclick=()=>{$('tmy').setAttribute('aria-pressed','true');$('tw').setAttribute('aria-pressed','false');$('pmy').hidden=false;$('pw').hidden=true;if(window.HWO)HWO.loadMine()};
 $('tw').onclick=()=>{$('tw').setAttribute('aria-pressed','true');$('tmy').setAttribute('aria-pressed','false');$('pw').hidden=false;$('pmy').hidden=true;if(window.HWO)HWO.loadWorld()};
 $('oset').onclick=()=>{renderSongs();show('set')};
@@ -626,5 +630,5 @@ requestAnimationFrame(frame);
 if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator&&/\/games\/himalaya-wingsuit\//.test(location.pathname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
-<script type="module" src="online.js?v=2"></script>
+<script type="module" src="online.js?v=3"></script>
 </body></html>
