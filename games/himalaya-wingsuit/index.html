@@ -293,6 +293,8 @@ const $=id=>document.getElementById(id);
 const R=Math.random,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},ld=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+// one-time fresh start for the World Ranking (24 Dec 2026): scores from before it are set aside, not shown
+if(ld('hws_reset')!=='1'){try{['hws_best','hws_scores'].forEach(k=>{const v=localStorage.getItem(k);if(v!=null){localStorage.setItem(k+'_old',v);localStorage.removeItem(k)}});localStorage.setItem('hws_reset','1')}catch(e){}}
 let best=+ld('hws_best')||0,muted=ld('hws_mute')==='1',fxOff=ld('hws_fx')==='0',vibOn=ld('hws_vib')!=='0',musMode=ld('hws_mus')||'game',scores=[];
 try{scores=JSON.parse(ld('hws_scores')||'[]');if(!Array.isArray(scores))scores=[]}catch(e){scores=[]}
 let state='intro',paused=false;
@@ -624,5 +626,5 @@ requestAnimationFrame(frame);
 if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator&&/\/games\/himalaya-wingsuit\//.test(location.pathname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
-<script type="module" src="online.js?v=1"></script>
+<script type="module" src="online.js?v=2"></script>
 </body></html>
