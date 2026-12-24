@@ -1,0 +1,36 @@
+name: Himalaya Wingsuit monthly winner email
+
+on:
+  schedule:
+    # every day at 00:30 Nepal time; the script only acts on the 1st of the month
+    - cron: '45 18 * * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: 'Month to send, like 202612 (empty = last month)'
+        required: false
+      test_to:
+        description: 'Send only a test copy to this email (empty = real winners)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: .github/winner-mail
+        run: npm install --no-audit --no-fund
+      - name: Send winner email
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MONTH: ${{ inputs.month }}
+          TEST_TO: ${{ inputs.test_to }}
+        run: node .github/winner-mail/wingsuit.mjs

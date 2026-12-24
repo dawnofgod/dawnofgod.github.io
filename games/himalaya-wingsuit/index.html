@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Himalaya Wingsuit</title>
-<meta name="claude:search" content="A 3D wingsuit flying game through Himalayan canyons. Drag or use arrow keys to steer, fly through glowing rings for speed boosts, squeeze through rock gates, dive under ice bridges, skim close to rocks for bonus points and grab prayer flags. Four zones from pine valley to an aurora night, rising speed, combo chains, shields and a saved high score. Opens with an animated logo intro. Has a menu with a local leaderboard and settings to play your own songs from your phone. Works offline on phone and PC.">
+<meta name="claude:search" content="A 3D wingsuit flying game through Himalayan canyons. Drag or use arrow keys to steer, fly through glowing rings for speed boosts, squeeze through rock gates, dive under ice bridges, skim close to rocks for bonus points and grab prayer flags. Four zones from pine valley to an aurora night, rising speed, combo chains, shields and a saved high score. Opens with an animated logo intro. Sign in with Google to join a monthly World Ranking where the top 3 win prizes. Has a menu with leaderboards and settings to play your own songs from your phone. Works offline on phone and PC.">
 <meta name="theme-color" content="#0d1b3a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -93,6 +93,72 @@ h3{font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
 @keyframes streak{0%{opacity:0;transform:rotate(-14deg) translateX(-60%)}40%{opacity:.9}100%{opacity:0;transform:rotate(-14deg) translateX(40%)}}
 .skip{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;font-size:12px;opacity:.55;letter-spacing:2px}
 .logo{width:96px;height:96px}
+/* online: sign-in, player card, world ranking */
+input{font:inherit;color:var(--ink);user-select:text;-webkit-user-select:text;touch-action:auto}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px;line-height:1;background:#1f4f7a;overflow:hidden;border:2px solid #ffffff30}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.lg{width:84px;height:84px;font-size:46px;border-width:3px;border-color:var(--ice)}
+#me{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;display:flex;align-items:center;gap:8px;border-radius:999px;border:2px solid #fff3;background:#0008;padding:4px 14px 4px 4px;font-size:15px;font-weight:800;max-width:min(60vw,260px)}
+#me .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#me.out{padding:8px 16px}
+#me[hidden]{display:none}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;border:0;border-radius:999px;background:#fff;color:#1f1f1f;font-size:18px;font-weight:800;padding:10px 22px;box-shadow:0 5px 0 #9bb3c7}
+.gbtn svg{width:24px;height:24px;flex:none}
+.gbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #9bb3c7}
+.gbtn:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.card{width:min(400px,100%);display:grid;gap:14px;background:#0a1b36ee;border:2px solid #7fe7ff44;border-radius:26px;padding:22px}
+.card h2{font-size:32px}
+.card .go{width:100%;padding:14px 20px}
+.perks{list-style:none;padding:0;display:grid;gap:8px;text-align:left;font-size:16px;line-height:1.35}
+#acct,#prof{z-index:4;overflow-y:auto;touch-action:pan-y}
+#prof .field{display:grid;gap:6px;text-align:left;font-size:15px;font-weight:700;color:var(--ice)}
+#prof input{width:100%;border:2px solid #7fe7ff66;background:#0008;border-radius:14px;padding:12px 14px;font-size:18px;font-weight:700}
+#prof input:focus{outline:none;border-color:var(--ice)}
+#pics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#pics button{padding:0;border:0;background:none;border-radius:50%}
+#pics button .av{width:48px;height:48px;font-size:26px}
+#pics button[aria-pressed=true] .av{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+#pics button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lnk{background:none;border:0;color:var(--ice);font-size:15px;font-weight:700;text-decoration:underline;padding:6px}
+#perr{color:var(--red);font-size:14px;font-weight:700}
+#perr:empty{display:none}
+#lb{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;gap:12px}
+#lb .wrap{width:min(420px,100%);display:grid;gap:12px;padding-bottom:16px}
+#lb .seg{width:100%}
+#lb h3{font-size:16px;color:var(--ice);text-align:left;margin-top:4px}
+#lb #lbl{width:100%}
+#pw,#pmy{display:grid;gap:10px}
+#pw[hidden],#pmy[hidden]{display:none}
+.prize{background:linear-gradient(90deg,#ffd84a33,#ffd84a11);border:2px solid #ffd84a77;border-radius:16px;padding:10px 14px;font-size:16px;font-weight:800;color:var(--gold);line-height:1.35;text-align:left}
+.prize small{display:block;font-weight:700;color:var(--ink);opacity:.85;font-size:13px}
+.champ{display:flex;align-items:center;gap:10px;background:#0006;border-radius:14px;padding:8px 12px;font-size:14px;text-align:left}
+.champ .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.champ b{color:var(--gold)}
+.rl{list-style:none;padding:0;display:grid;gap:6px}
+.rl li{display:flex;align-items:center;gap:10px;background:#0006;border-radius:14px;padding:8px 12px;font-size:16px;text-align:left}
+.rl li .rk{width:30px;font-weight:900;color:var(--ice);text-align:center;flex:none;font-variant-numeric:tabular-nums}
+.rl li .pn{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.rl li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rl li .pts{flex:none;font-size:15px;font-weight:900;color:var(--gold);background:#ffd84a1f;border:1px solid #ffd84a55;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.rl li.top1{background:#ffd84a22;border:2px solid #ffd84a66}
+.rl li.top1 .rk{color:var(--gold)}
+.rl li.mine{outline:2px solid var(--ice)}
+.rl li.note{justify-content:center;opacity:.85;font-size:15px;text-align:center}
+.rl li .del{border:0;border-radius:10px;background:#ff4d6d33;color:#ffb3c1;font-size:13px;font-weight:800;padding:6px 8px;flex:none}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats3 div{background:#0006;border-radius:14px;padding:10px 6px;font-size:13px;font-weight:700}
+.stats3 b{display:block;font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums}
+.who{display:flex;align-items:center;gap:12px;text-align:left;font-weight:800;font-size:18px;background:#0006;border-radius:16px;padding:10px 12px}
+.who .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .go2{min-height:40px;padding:6px 16px;font-size:15px}
+.join{display:grid;gap:10px;background:#0006;border-radius:16px;padding:14px;font-size:15px;line-height:1.4}
+#onl{font-size:16px;font-weight:700;max-width:340px;line-height:1.4}
+#onl:empty{display:none}
+#onl b{color:var(--gold)}
+#onl .lnk{font-size:16px}
+.card{background:#0b1838f2}
+#won .card p{line-height:1.45}
+#menu{padding-top:calc(64px + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){#intro .lg,#intro .title i,#intro .dv,#intro .by{animation:none!important;opacity:1!important;transform:none!important}.nb{animation:none}}
 </style>
 </head>
@@ -125,6 +191,7 @@ h3{font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
 </div>
 
 <div class="ov" id="menu" hidden>
+  <button type="button" id="me" hidden></button>
   <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="url(#lsky)"/><path d="M2 74 22 46l10 10 18-30 16 22 10-10 22 36z" fill="#3a4f8a"/><path d="m50 26 6 10-4-1-3 4-3-3-4 2zM22 46l5 6-3-1-3 2z" fill="#fff"/><path d="M2 80 26 66l14 8 22-14 14 10 22-6v12H2z" fill="#24346a"/><g transform="translate(50 50) rotate(-12)"><path d="M0-15 22-3 8 14 0 9-8 14-22-3z" fill="url(#lsuit)" stroke="#5a1a08" stroke-width="2" stroke-linejoin="round"/><circle cy="-16" r="5" fill="#fff" stroke="#5a1a08" stroke-width="2"/></g></svg>
   <div class="dv">हिमालय</div>
   <h1 class="title"><span class="l1">Himalaya</span><span class="l2">Wingsuit</span></h1>
@@ -138,11 +205,46 @@ h3{font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
 </div>
 
 <div class="ov" id="lb" hidden>
+  <div class="wrap">
   <h2>Leaderboard</h2>
-  <p class="small">Your top 10 flights on this device</p>
-  <ol id="lbl"></ol>
+  <div class="seg" role="group" aria-label="Leaderboard"><button id="tmy" aria-pressed="false">My Best</button><button id="tw" aria-pressed="true">World Ranking</button></div>
+  <div id="pw">
+    <ol class="rl" id="wl"><li class="note">The World Ranking needs an internet connection.</li></ol>
+  </div>
+  <div id="pmy" hidden>
+    <div id="mine"></div>
+    <h3>Flights on this device</h3>
+    <ol id="lbl"></ol>
+  </div>
   <button class="go2" id="lbback">Back</button>
+  </div>
 </div>
+<div class="ov" id="acct" hidden>
+  <div class="card">
+    <h2>Join the World Ranking</h2>
+    <ul class="perks">
+      <li>🌍 Put your best score on the World Ranking</li>
+      <li>🏆 Top 3 each month win Rs 1500, Rs 1000 and Rs 500</li>
+      <li>💾 Sign in again on any phone to get your scores back</li>
+    </ul>
+    <button type="button" class="gbtn" id="gsign"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>
+    <button type="button" class="go2" id="guest">Play as guest</button>
+    <p class="small">Guest scores stay on this device only.</p>
+  </div>
+</div>
+<div class="ov" id="prof" hidden>
+  <div class="card">
+    <h2>Your player card</h2>
+    <div id="pvav" style="display:grid;place-items:center"></div>
+    <label class="field">Player name<input id="pname" maxlength="20" autocomplete="nickname" enterkeyhint="done"></label>
+    <div class="field">Picture<div id="pics"></div><input type="file" id="pfile" accept="image/*" hidden></div>
+    <p id="perr" role="alert"></p>
+    <button type="button" class="go" id="psave">Save</button>
+    <button type="button" class="go2" id="pcancel">Cancel</button>
+    <button type="button" class="lnk" id="pout">Sign out</button>
+  </div>
+</div>
+
 
 <div class="ov" id="set" hidden>
   <div class="panel">
@@ -181,6 +283,7 @@ h3{font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
   <div class="big" id="os">0</div>
   <p class="nb" id="onb" hidden>NEW BEST!</p>
   <div class="stats"><div><b id="om">0</b><span>Metres</span></div><div><b id="or">0</b><span>Rings</span></div><div><b id="oc">0</b><span>Close calls</span></div><div><b id="ox">0</b><span>Top chain</span></div></div>
+  <div id="onl" aria-live="polite"></div>
   <div class="mm"><button class="go" id="again">Fly again</button><button class="go2" id="omenu">Menu</button></div>
 </div>
 
@@ -427,13 +530,14 @@ function hud(){const d=Math.floor(travel),s=Math.floor(score),m=mul(),kh=Math.ro
   $('dist').innerHTML=d+'<small>m</small>';$('sc').textContent=s.toLocaleString();$('mul').textContent=m>1?'x'+m:'';$('spd').textContent=kh+' km/h';$('shd').textContent=P.shield?'◈ SHIELD':''}
 const OV=['menu','lb','set','pause','over'];
 function show(id){OV.forEach(o=>$(o).hidden=o!==id)}
-function start(){au();reset();state='play';paused=false;show(null);$('hud').hidden=false;lastHud='';
+function start(){au();reset();state='play';paused=false;show(null);['acct','prof'].forEach(k=>$(k).hidden=true);if(window.HWO)HWO.runStart();$('hud').hidden=false;lastHud='';
   if(mineOn()&&songWant){try{songEl.currentTime=0}catch(e){}playSong(si)}mpUI();nt=0;step=0;hud()}
 let lastEntry=0;
 function gameOver(){state='over';const s=Math.floor(score),m=Math.floor(travel);if(wind)wind.g.gain.setTargetAtTime(0,AC.currentTime,.1);if(mineOn()){songWant=false;songEl.pause()}
   const nb=s>best;if(nb){best=s;sv('hws_best',s)}
   if(s>0){const e={s,m,d:Date.now()};scores.push(e);scores.sort((a,b)=>b.s-a.s||a.d-b.d);scores=scores.slice(0,10);sv('hws_scores',JSON.stringify(scores));lastEntry=e.d}
   $('os').textContent=s.toLocaleString();$('onb').hidden=!nb;$('om').textContent=m;$('or').textContent=rings;$('oc').textContent=closes;$('ox').textContent=topChain;$('otitle').textContent=pick(['Crashed!','Rock wins!','Ouch!','Wipeout!']);
+  if(window.HWO)HWO.runEnd({score:s,dist:m,rings,closes});else $('onl').textContent='';
   $('hud').hidden=true;show('over');$('again').focus({preventScroll:true})}
 function showMenu(){state='menu';paused=false;$('hud').hidden=true;if(wind&&AC)wind.g.gain.setTargetAtTime(0,AC.currentTime,.1);$('mbest').textContent=best.toLocaleString();mpUI();show('menu');$('play').focus({preventScroll:true})}
 function setPause(p){if(state!=='play'||paused===p)return;paused=p;$('pause').hidden=!p;if(mineOn()){if(p)songEl.pause();else if(songWant)songEl.play().catch(()=>{})}if(AC){p?AC.suspend().catch(()=>{}):AC.resume().catch(()=>{})}if(p)$('resume').focus({preventScroll:true})}
@@ -480,9 +584,11 @@ function setMute(m){muted=m;songEl.muted=m;$('mute').innerHTML=m?MUTE_OFF:MUTE_O
 setMute(muted);
 
 /* ---------- buttons ---------- */
-$('play').onclick=start;$('again').onclick=start;$('omenu').onclick=showMenu;
+$('play').onclick=()=>{if(!(window.HWO&&HWO.beforePlay(start)))start()};$('again').onclick=start;$('omenu').onclick=showMenu;
 $('olb').onclick=()=>{const ol=$('lbl');ol.textContent='';if(!scores.length){const li=document.createElement('li');li.className='empty';li.textContent='No flights yet. Jump off a mountain!';ol.append(li)}
-  scores.forEach(e=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span'),d=document.createElement('span');b.textContent=e.s.toLocaleString();t.textContent=(e.m||0)+' m';d.textContent=new Date(e.d).toLocaleDateString(undefined,{month:'short',day:'numeric'});li.append(b,t,d);if(e.d===lastEntry)li.classList.add('new');ol.append(li)});show('lb')};
+  scores.forEach(e=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span'),d=document.createElement('span');b.textContent=e.s.toLocaleString();t.textContent=(e.m||0)+' m';d.textContent=new Date(e.d).toLocaleDateString(undefined,{month:'short',day:'numeric'});li.append(b,t,d);if(e.d===lastEntry)li.classList.add('new');ol.append(li)});show('lb');$('tw').click()};
+$('tmy').onclick=()=>{$('tmy').setAttribute('aria-pressed','true');$('tw').setAttribute('aria-pressed','false');$('pmy').hidden=false;$('pw').hidden=true;if(window.HWO)HWO.loadMine()};
+$('tw').onclick=()=>{$('tw').setAttribute('aria-pressed','true');$('tmy').setAttribute('aria-pressed','false');$('pw').hidden=false;$('pmy').hidden=true;if(window.HWO)HWO.loadWorld()};
 $('oset').onclick=()=>{renderSongs();show('set')};
 $('lbback').onclick=$('setback').onclick=showMenu;
 $('mgame').onclick=()=>{musMode='game';sv('hws_mus','game');stopSong()};
@@ -518,4 +624,5 @@ requestAnimationFrame(frame);
 if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator&&/\/games\/himalaya-wingsuit\//.test(location.pathname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
+<script type="module" src="online.js?v=1"></script>
 </body></html>
