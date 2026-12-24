@@ -1,0 +1,17 @@
+{
+  "name": "Vibe in Loop",
+  "short_name": "Vibe in Loop",
+  "description": "Cassette-style music player that loops your own songs. Made by Arun Poudel.",
+  "id": "/tools/vibe-in-loop/",
+  "start_url": "/tools/vibe-in-loop/",
+  "scope": "/tools/vibe-in-loop/",
+  "display": "standalone",
+  "background_color": "#c93420",
+  "theme_color": "#c93420",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    {"src": "/assets/img/apps/vibe-in-loop-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/img/apps/vibe-in-loop-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/img/apps/vibe-in-loop-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -213,7 +213,7 @@
       if (!top || !main) return;
       var icon = top.querySelector('picture') || top.querySelector('img');
       if (!icon) return;
-      var href = main.getAttribute('href');
+      var href = main.getAttribute('href'), newTab = card.hasAttribute('data-newtab');
       var gift = document.createElement('span'); gift.className = 'gift';
       gift.style.setProperty('--gift', colors[i % colors.length]);
       gift.setAttribute('aria-hidden', 'true');
@@ -225,6 +225,11 @@
       var txt = top.lastElementChild; if (txt && !txt.classList.contains('gift')) txt.appendChild(tip);
       function openGift(e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        if (newTab) { // the link itself opens the new tab; the gift opens here meanwhile
+          card.classList.add('opening');
+          setTimeout(function () { card.classList.remove('opening'); }, 1300);
+          return;
+        }
         e.preventDefault();
         if (card.classList.contains('opening')) return;
         if (reduce) { location.href = href; return; }
@@ -233,7 +238,7 @@
       }
       top.addEventListener('click', openGift);
       main.addEventListener('click', openGift);
-      top.removeAttribute('target'); main.removeAttribute('target');
+      if (!newTab) { top.removeAttribute('target'); main.removeAttribute('target'); }
     });
 
     // Gentle snowfall, the same on phones and computers.
