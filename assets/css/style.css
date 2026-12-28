@@ -630,7 +630,9 @@ a.work-art { text-decoration: none; }
 .app-card { background: var(--bg-3); border: 1px solid var(--line); border-radius: var(--r); padding: 26px 24px; display: flex; flex-direction: column; gap: 14px; }
 .app-card:hover { border-color: var(--y); }
 .app-card-top { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; }
-.app-card-top img { width: 64px; height: 64px; border-radius: 16px; }
+.app-card-top > * { min-width: 0; }
+.app-card-top > picture, .app-card-top > img, .app-card-top > .app-soon-ic, .app-card-top > .gift { flex: none; }
+.app-card-top img { display: block; width: 64px; height: 64px; border-radius: 16px; }
 .app-card-top b { display: block; font-size: 20px; }
 .app-card-top small { color: var(--muted); font-size: 13px; }
 .app-card p { color: var(--muted); font-size: 15px; margin: 0; flex: 1; }
