@@ -96,7 +96,7 @@ const LINES={shot:['प्रहार!','Shot'],save:['गजबको बच�
 let sayT=0;function say(a,b){const s=$('#say');s.firstChild.textContent=a;s.lastChild.textContent=b||'';s.className='on';sayT=2.1}
 function onEvent(n,d){
   if(n==='drill'){if(game.match)drillBar();game.snap=true;return}if(n==='good'){Snd.roar();say('क्या बात!','Well done');return}if(n==='miss'){return}
-  const m=game.match;if(!m&&n!=='kickoff')return;
+  const m=game.match;if(!m&&n!=='kickoff')return;if(n==='trick'){if(d.p.t===m.user&&!game.rep){skName(TRICKS[d.n]);buzz(10)}return}
   if(n==='kick')Snd.kick(d);else if(n==='touch')Snd.kick(5);else if(n==='tackle'){Snd.kick(14);if(d.t===m.user)buzz(12)}else if(n==='post'){Snd.post();say(...LINES.post);buzz(30)}else if(n==='net'){world.hitNet(d.s,d.y,d.z,d.v)}
   else if(n==='save'){say(LINES.save[0],d.d.name)}else if(n==='shot'){say(LINES.shot[0],d.d.name)}
   else if(n==='foul'){Snd.whistle(1);say(d.red?'रातो कार्ड!':d.card?'पहेँलो कार्ड':'फाउल!',(d.red?'Red card: ':d.card?'Yellow card: ':'Foul by ')+d.p.d.name);if(d.red){const f=game.men[m.all.indexOf(d.p)];setTimeout(()=>f.group&&(f.group.visible=false),900)}game.said=1}
@@ -114,7 +114,7 @@ function drawPoses(ps,b){const M=new THREE.Matrix4();ps.forEach((q,i)=>{const f=
 function aimCam(px,py,pz,lx,ly,lz,f,k){const C=game.cam;if(k>=1||C.px===undefined)Object.assign(C,{px,py,pz,lx,ly,lz,f});else{C.px=lerp(C.px,px,k);C.py=lerp(C.py,py,k);C.pz=lerp(C.pz,pz,k);C.lx=lerp(C.lx,lx,k);C.ly=lerp(C.ly,ly,k);C.lz=lerp(C.lz,lz,k);C.f=lerp(C.f,f,k)}cam.clearViewOffset();cam.fov=C.f;cam.position.set(C.px,C.py,C.pz);cam.lookAt(C.lx,C.ly,C.lz);cam.updateProjectionMatrix()}
 function matchFrame(dt){
   const m=game.match,b=m.b;game.vt+=dt;game.dt=dt;
-  const inp=m.in;readKeys();const pen=game.view==='pen'?m.dir[m.user]||1:0;inp.x=pen?-pad.y*pen:pad.x;inp.z=pen?pad.x*pen:pad.y;inp.m=pad.m;inp.sprint=pad.m>.93;inp.B=held.B?1:0;
+  const inp=m.in;readKeys();const pen=game.view==='pen'?m.dir[m.user]||1:0;inp.x=pen?-pad.y*pen:pad.x;inp.z=pen?pad.x*pen:pad.y;inp.m=pad.m;inp.sprint=pad.m>.93;inp.B=held.B?1:0;inp.H=skHold()?1:0;if(inp.H&&!sk.said&&!game.rep){const o=b.own;if(o&&o===m.ctl||o&&o.t!==m.user){sk.said=1;skName(o===m.ctl?'Close control':'Second press',1)}}if(skT>0&&!inp.H&&(skT-=dt)<=0)$('#skn').className='';
   if(!game.paused&&game.view!=='intro'&&!game.rep){game.acc+=Math.min(dt,FEEL.MAX_DT);while(game.acc>=DT){game.was={m,ps:m.all.map(p=>m.poseOf(p)),b:[b.x,b.y,b.z]};m.step();game.acc-=DT;if(game.paused)break}}
   if(m.phase==='goal'&&!game.rep){if(m.pt>.75&&!game.clip)game.clip=m.rec.slice(-330);if(m.pt>4.6)startReplay()}
   const now=blend(m,game.paused?1:clamp(game.acc/DT,0,1));game.now=now;let k=1-Math.exp(-dt*FEEL.CAM_SMOOTH);if(game.snap){k=1;game.snap=false;game.ct=null}
@@ -123,6 +123,7 @@ function matchFrame(dt){
     if(game.view==='intro'){const v=game.vt;if(v<4.2){const t=v/4.2,e=t*t*(3-2*t);aimCam(lerp(52,16,e),lerp(44,8,e),lerp(66,30,e),lerp(8,-2,e),lerp(20,3,e),lerp(-130,0,e),lerp(46,34,e),1)}else{const t=clamp((v-4.2)/14,0,1),x=lerp(-9.6,9.6,t);if(!game.cutIn){game.cutIn=1;wipe()}aimCam(x-.9,1.72,8.1,x+.1,1.32,4,36,1)}if(v>18.6)endIntro()}
     else if(m.phase==='goal'){const s=m.scorer,q=Math.min(1,m.pt/1);if(m.pt<.5)playCam(k);else{const a=.5+m.pt*.12;aimCam(s.x-Math.sin(a)*7*Math.sign(s.x),1.9,s.z+7.5,s.x,1.25,s.z,30,m.pt<.55?1:1-Math.exp(-dt*5.5))}}
     else if(m.restart?.kind==='penalty'&&m.phase==='set'&&m.user>=0){const mine=m.taker.t===m.user,d=m.dir[m.taker.t];game.view=mine?'pen':'dive';game.penEnd=game.time+1.5;game.pd=d;
+      if(mine&&$('#hud').className==='dive')$('#hud').className='';
       if(!mine){const h=$('#hud'),q=$('#penpick');if(h.className!=='dive'){h.className='dive';q.className='';q.querySelectorAll('button').forEach(b=>b.className='')}if(!m.penPick&&Math.abs(pad.x)>.5)pickDive(Math.sign(pad.x))}penCam(mine,d)}
     else if((game.view==='pen'||game.view==='dive')&&game.time<game.penEnd&&m.phase==='play'){penCam(game.view==='pen',game.pd)}
     else{if(game.view==='pen'||game.view==='dive'){if(game.view==='dive')$('#hud').className='';game.view='play';game.ct=null;k=1}else if(game.view==='goal'){game.view='play'}playCam(k)}
@@ -160,14 +161,29 @@ function hud(force){const m=game.match;if(!m)return;const mn=m.minute(),own=m.b.
   const X=x=>150+x/HX*146,Z=z=>97+z/HZ*93;m.all.forEach(p=>{if(p.off)return;const k=game.kits[p.t];disc(g,X(p.x),Z(p.z),p===m.ctl?9:7,p===m.ctl?'#fff':'rgba(0,0,0,.55)');disc(g,X(p.x),Z(p.z),5.6,lum(k.c1)<.2?k.c2:k.c1)});disc(g,X(m.b.x),Z(m.b.z),5,'#fff')}
 
 /* ---- input ---- */
+/* right side of the screen: tap, swipe or hold */
+const TRICKS={knock:'Knock ahead',rainbow:'Rainbow',roulette:'Roulette',stepover:'Stepover',bike:'Bicycle kick!',scissor:'Scissor volley!'},HOLD_MS=180,SWIPE_MS=170,SWIPE_LEN=.09;
+const sk={id:null,t:0,done:false,said:0,log:[],x:0,y:0};let skT=0;
+// finger times come from the event itself, so a slow frame never turns a swipe into a hold
+const skHold=()=>sk.id!==null&&!sk.done&&performance.now()-sk.t>HOLD_MS;
+const skDown=(id,t)=>Object.assign(sk,{id,t,done:false,said:0,log:[]});
+const skUp=(ok,t)=>{const tap=ok&&!sk.done&&t-sk.t<=HOLD_MS;sk.id=null;if(tap)skill_('tap')};
+const skill_=(k,x,y)=>{if(game.mode==='match'&&!game.paused&&!game.rep&&game.view==='play')game.match.gesture(k,x,y)};
+function skName(t,stay){const e=$('#skn'),g=$('#skz'),l=W-g.offsetWidth,o=H-g.offsetHeight,x=sk.x||W*.62,y=sk.y||H*.4;e.textContent=t;e.className='on';skT=stay?.2:.9;const w=e.offsetWidth;e.style.transform=`translate(${clamp(x-l-w/2,4,g.offsetWidth-w-8)}px,${Math.max(2,y-o-H*.17)}px)`}
 const pad={x:0,y:0,m:0,id:null,cx:0,cy:0},held={},keys={};
-function resetPad(){pad.x=pad.y=pad.m=0;pad.id=null;const b=$('#base');b.style.cssText='';b.className='';$('#knob').style.transform='';for(const k of'ABC'){delete held[k];$('#b'+k).classList.remove('dn')}}
+function resetPad(){pad.x=pad.y=pad.m=0;pad.id=null;const b=$('#base');b.style.cssText='';b.className='';$('#knob').style.transform='';for(const k of'ABC'){delete held[k];$('#b'+k).classList.remove('dn')}sk.id=null;$('#skr').className=''}
 function bindInput(){
   const z=$('#pad'),base=$('#base'),knob=$('#knob');
   z.addEventListener('pointerdown',e=>{if(pad.id!==null)return;pad.id=e.pointerId;try{z.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=local(e),r=base.offsetWidth/2;pad.cx=clamp(x,r*.8,W*.42);pad.cy=clamp(y,r*1.6,H-r*.8);base.style.cssText=`left:${pad.cx-r}px;top:${pad.cy-r}px;bottom:auto`;Snd.init();move(e)});
   const move=e=>{if(e.pointerId!==pad.id)return;const[x,y]=local(e),r=base.offsetWidth*.42;let dx=x-pad.cx,dy=y-pad.cy;const l=hyp(dx,dy);if(l>r){dx*=r/l;dy*=r/l}pad.m=Math.min(1,l/r);if(pad.m<.14){pad.x=pad.y=pad.m=0}else{pad.x=dx/Math.min(l,r);pad.y=dy/Math.min(l,r)}base.className=pad.m>.93?'run':'';knob.style.transform=`translate(${dx}px,${dy}px)`};
   z.addEventListener('pointermove',move);const up=e=>{if(e.pointerId!==pad.id)return;pad.id=null;pad.x=pad.y=pad.m=0;base.style.cssText='';base.className='';knob.style.transform=''};z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up);
   for(const k of'ABC'){const b=$('#b'+k);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}press(k);Snd.init()});b.addEventListener('pointerup',()=>lift(k));b.addEventListener('pointercancel',()=>lift(k))}
+  const g=$('#skz'),ring=$('#skr'),put=(x,y)=>{sk.x=x;sk.y=y;ring.style.transform=`translate(${x-(W-g.offsetWidth)}px,${y-(H-g.offsetHeight)}px)`};
+  g.addEventListener('pointerdown',e=>{if(sk.id!==null||game.mode!=='match'||game.paused)return;e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(_){}skDown(e.pointerId,e.timeStamp);const[x,y]=local(e);put(x,y);sk.log=[[x,y,sk.t]];ring.className='on';Snd.init()});
+  g.addEventListener('pointermove',e=>{if(e.pointerId!==sk.id)return;const[x,y]=local(e),t=e.timeStamp;put(x,y);if(sk.done)return;sk.log.push([x,y,t]);while(t-sk.log[0][2]>SWIPE_MS)sk.log.shift();const dx=x-sk.log[0][0],dy=y-sk.log[0][1];if(hyp(dx,dy)<H*SWIPE_LEN)return; // quick enough and long enough: a swipe
+    sk.done=true;const l=hyp(dx,dy);skill_(Math.abs(dy)>Math.abs(dx)?(dy<0?'up':'down'):'side',dx/l,dy/l)});
+  const off=e=>{if(e.pointerId!==sk.id)return;ring.className='';skUp(e.type==='pointerup',e.timeStamp)};g.addEventListener('pointerup',off);g.addEventListener('pointercancel',off);
+  const mv={KeyI:'up',KeyU:'down',KeyO:'side'};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||game.mode!=='match'||game.paused)return;if(mv[e.code])skill_(mv[e.code]);if(e.code==='KeyH'&&sk.id===null)skDown('key',e.timeStamp)});addEventListener('keyup',e=>{if(e.code==='KeyH'&&sk.id==='key')skUp(true,e.timeStamp)});
   const map={KeyJ:'A',KeyK:'B',KeyL:'C',KeyX:'B',KeyC:'C',Space:'A'};
   addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(game.mode==='match'){if(map[e.code]&&!e.repeat)press(map[e.code]);if(e.code==='Escape')pauseGame();if(/Arrow|Space/.test(e.code))e.preventDefault()}});addEventListener('keyup',e=>{delete keys[e.code];if(map[e.code])lift(map[e.code])});
   addEventListener('blur',()=>{for(const k in keys)delete keys[k];resetPad()});$('#pause').addEventListener('click',pauseGame);document.querySelectorAll('#penpick button').forEach(b=>b.addEventListener('click',()=>pickDive(+b.dataset.s)));$('#skip').addEventListener('click',()=>{if(game.rep)finishGoal()});$('#saver').addEventListener('click',()=>{if(game.rep)saveReplay()});

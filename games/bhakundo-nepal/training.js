@@ -1,5 +1,5 @@
 /* Training: three short drills on a quiet pitch, no clock and no opponent score */
-const DRILLS={shoot:{n:'Shooting',d:'You against the keeper. Aim with the stick, hold A for power.',on:[[8,9,10],[0]]},pass:{n:'Passing',d:'Keep the ball away from two chasers. The ring shows who gets the pass.',on:[[4,5,6,7,8,9],[6,7]]},defend:{n:'Defending',d:'Win the ball back. Press B up close to take it, A to slide, C to switch.',on:[[0,2,3,6],[7,8,9]]}};
+const DRILLS={shoot:{n:'Shooting',d:'You against the keeper. Aim with the stick, hold A for power.',on:[[8,9,10],[0]]},pass:{n:'Passing',d:'Keep the ball away from two chasers. The ring shows who gets the pass.',on:[[4,5,6,7,8,9],[6,7]]},defend:{n:'Defending',d:'Win the ball back. Press B up close to take it, A to slide, C to switch.',on:[[0,2,3,6],[7,8,9]]},skills:{n:'Skills',d:'Beat the defender. Swipe, tap or hold on the empty right side of the screen.',on:[[9],[3]]}};
 class Training extends Match{
   constructor(o){super(o);this.tr={kind:o.drill,n:0,tries:0,best:0};const on=DRILLS[o.drill].on;this.all.forEach(p=>p.off=!on[p.t].includes(p.i));this.drill()}
   drill(){
@@ -8,6 +8,7 @@ class Training extends Match{
     if(k==='shoot'){const x=rnd(24,33),z=rnd(-13,13);at(u[9],x,z);at(u[8],x+rnd(-3,3),z-13);at(u[10],x+rnd(-3,3),z+13);at(v[0],HX-1,0);own=u[9]}
     if(k==='pass'){[[4,-14,16],[5,-10,-3],[6,-2,-15],[7,2,8],[8,12,-9],[9,14,7]].forEach(([i,x,z])=>at(u[i],x,z));at(v[6],4,-3);at(v[7],-1,0);own=u[5]}
     if(k==='defend'){at(u[0],-HX+1,0);at(u[2],-34,-6);at(u[3],-34,6);at(u[6],-24,0);at(v[9],-8,0);at(v[7],-12,14);at(v[8],-11,-14);own=v[9]}
+    if(k==='skills'){const z=rnd(-10,10);at(u[9],-12,z);at(v[3],2,z+rnd(-1,1));own=u[9]}
     this.ballAt(own.x+Math.sin(own.dir)*.5,own.z);this.b.own=own;this.b.last=own;own.think=.6;this.ctl=k==='defend'?u[6]:own;this.path=null;this.lines();this.rec=[];this.ev('drill',this.tr)}
   finish(good){if(this.ended)return;this.ended=true;const T=this.tr;T.tries++;if(T.kind!=='pass'){if(good)T.n++}this.ev('drill',T);this.ev(good?'good':'miss',T);this.phase='dead';this.restart={kind:'drill',t:0};this.pt=0}
   arrange(){this.drill()}
@@ -17,8 +18,9 @@ class Training extends Match{
   take(p){const prev=this.b.last;super.take(p);const T=this.tr;if(this.ended)return;
     if(T.kind==='pass'){if(p.t===0){if(prev&&prev!==p&&prev.t===0){T.n++;T.best=Math.max(T.best,T.n);this.ev('drill',T)}}else{this.finish(false);T.n=0}}
     else if(T.kind==='defend'&&p.t===0)this.finish(true);
+    else if(T.kind==='skills'&&p.t===1)this.finish(false);
     else if(T.kind==='shoot'&&p.t===1)this.finish(false)}
-  step(){this.clock=0;if(this.phase==='dead'){if(Math.abs(this.b.x)>HX)this.netBox(this.b)}super.step();this.clock=0}
+  step(){this.clock=0;if(this.tr.kind==='skills'&&!this.ended&&this.b.own===this.P(0,9)&&this.P(0,9).x>this.P(1,3).x+4&&this.P(0,9).x>4)this.finish(true);if(this.phase==='dead'){if(Math.abs(this.b.x)>HX)this.netBox(this.b)}super.step();this.clock=0}
   snap(){}
 }
 /* Turns a replay into a video file: picture plus score line, with match sound */
