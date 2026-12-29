@@ -156,9 +156,27 @@ function drawHead(g,p,keeper,kit){
 }
 
 const ENV={};
+/* Shared surface detail for every player: woven cloth with folds, smoother skin, glossy boots (matches REG) */
+function surface(){
+  if(ENV.nrm)return ENV;const n=1024,H=new Float32Array(n*n),rc=mk(n,n),rg=rc.getContext('2d'),P=new Float32Array(65536),r=rng('cloth');for(let i=0;i<65536;i++)P[i]=r();
+  const vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,s=u*u*(3-2*u),t=v*v*(3-2*v),g=(i,j)=>P[((i&255)<<8)|(j&255)];return lerp(lerp(g(a,b),g(a+1,b),s),lerp(g(a,b+1),g(a+1,b+1),s),t)},rid=v=>1-Math.abs(v*2-1);
+  const inn=(q,x,y)=>x>=q[0]&&x<q[0]+q[2]&&y>=q[1]&&y<q[1]+q[3];
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let h=0;const w=((x+y)%4<2?.5:-.5)*.16+((x-y+4096)%4<2?.5:-.5)*.16;
+    if(y<448){const low=y/448,side=Math.abs(((x+256)%512)/512-.5)*2;h=w+Math.pow(rid(vn(x*.021+y*.012,y*.0085)),3)*3.4*(.35+low)+Math.pow(rid(vn(x*.012-y*.02+40,y*.011)),4)*2.6*(1-side*.6)}
+    else if(inn(REG.sleeve,x,y))h=w+Math.pow(rid(vn(x*.018,y*.045+x*.012+90)),3)*3;
+    else if(inn(REG.shorts,x,y))h=w+Math.pow(rid(vn(x*.045,y*.012+30)),3)*4;
+    else if(inn(REG.sock,x,y))h=(x%9<4?.7:0)+Math.pow(rid(vn(x*.02,y*.05)),4)*1.5;
+    else if(inn(REG.head,x,y))h=vn(x*.45,y*.45)*.22;else if(inn(REG.hair,x,y))h=vn(x*.5,y*.03)*2.6;else if(inn(REG.topi,x,y)||inn(REG.collar,x,y))h=w*1.5;
+    H[y*n+x]=h}
+  const nc=mk(n,n),ng=nc.getContext('2d'),im=ng.createImageData(n,n),D=im.data;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const o=(y*n+x)*4,X=Math.min(n-1,x+1),Y=Math.min(n-1,y+1),dx=H[y*n+x]-H[y*n+X],dy=H[Y*n+x]-H[y*n+x],l=1/Math.hypot(dx,dy,1.6);D[o]=(dx*l*.5+.5)*255;D[o+1]=(dy*l*.5+.5)*255;D[o+2]=(1.6*l*.5+.5)*255;D[o+3]=255}ng.putImageData(im,0,0);
+  const f=(q,v)=>{rg.fillStyle=`rgb(${v},${v},${v})`;rg.fillRect(...q)};f([0,0,n,n],215);f(REG.head,140);f(REG.skin,135);f(REG.hair,120);f(REG.boot,70);f(REG.glove,170);
+  // a little sheen on forehead, nose and cheeks
+  for(const[lx,ly,s]of[[0,24,34],[0,-6,16],[30,-4,20],[-30,-4,20]]){const X=uLon(lx),Y=vLat(ly),q=rg.createRadialGradient(X,Y,1,X,Y,s*1.6);q.addColorStop(0,'rgba(95,95,95,.8)');q.addColorStop(1,'rgba(95,95,95,0)');rg.fillStyle=q;rg.fillRect(X-60,Y-60,120,120)}
+  ENV.nrm=new THREE.CanvasTexture(nc);ENV.rgh=new THREE.CanvasTexture(rc);ENV.nrm.anisotropy=4;return ENV}
 class Footballer{
   constructor(o){ // {p, kit, id, keeper, size}
-    this.group=new THREE.Group();this.mat=new THREE.MeshStandardMaterial({roughness:.78,metalness:0,skinning:true,side:THREE.DoubleSide,shadowSide:THREE.FrontSide});
+    this.group=new THREE.Group();this.mat=new THREE.MeshStandardMaterial({roughness:1,metalness:0,normalMap:surface().nrm,roughnessMap:ENV.rgh,normalScale:new THREE.Vector2(.9,.9),envMapIntensity:.55,skinning:true,side:THREE.DoubleSide,shadowSide:THREE.FrontSide});
+    this.fl={value:0};this.mat.onBeforeCompile=s=>{s.uniforms.uT=FX.t;s.uniforms.uF=this.fl;s.vertexShader='uniform float uT,uF;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n {float ty=(1.-uv.y)*1024.,tx=uv.x*1024.;float m=ty<448.?smoothstep(170.,440.,ty):(ty<640.&&tx<768.?smoothstep(500.,636.,ty)*.8:0.);transformed+=normal*m*uF*(sin(uT*21.+position.y*34.+tx*.045)*.6+sin(uT*33.-position.y*19.+tx*.02)*.4);}')};this.mat.customProgramCacheKey=()=>'kit';
     this.set(o)}
   set(o){
     this.o=o;const p=o.p,tex=new THREE.CanvasTexture(drawAtlas(o.size||512,o.kit,p,o.id,o.keeper));tex.encoding=THREE.sRGBEncoding;tex.anisotropy=ENV.aniso||4;
@@ -173,7 +191,7 @@ class Footballer{
   /* q: {x,y,z,dir,ph,sp,act,t,side} */
   pose(q){
     const b=this.bones,A=clamp(q.sp/7.2,0,1.12),ph=q.ph,s=Math.sin(ph),c=Math.cos(ph),e=(i,x,y=0,z=0)=>b[i].rotation.set(x,y,z),t=q.t||0,side=q.side||1;
-    this.group.position.set(q.x,q.y||0,q.z);this.group.rotation.y=q.dir;
+    this.fl.value=.002+.0125*A;this.group.position.set(q.x,q.y||0,q.z);this.group.rotation.y=q.dir;
     const idle=1-Math.min(1,A*4),br=Math.sin(ph*.5)*idle;
     b[0].position.set(0,.95-.045*A+.035*A*Math.cos(ph*2)-.012*idle,0);e(0,.1*A,s*.14*A,0);e(1,.05+.14*A+br*.015,-s*.32*A,0);e(2,-.12*A,s*.16*A,0);
     e(7,-(s*1.0+.12)*A-.05*idle,0,.05*idle);e(10,(s*1.0-.12)*A-.05*idle,0,-.05*idle);

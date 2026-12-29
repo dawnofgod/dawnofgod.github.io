@@ -11,13 +11,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#5d0616">
+<meta name="theme-color" content="#0b57d0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bhakundo">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Khand:wght@500;600;700&family=Mukta:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -35,19 +35,23 @@
     <button id="pause" aria-label="Pause"><i></i><i></i></button>
     <div id="hint"></div>
     <div id="goal"><div><strong>गोल!</strong><span></span></div><img alt="" id="gface"></div>
-    <button id="skip">Skip replay</button>
+    <div id="reptools"><button class="btn" id="saver">Save replay</button><button class="btn b" id="skip">Skip</button></div>
+    <div id="lineup"></div>
+    <div id="drillbar"><b></b><span></span></div>
   </div>
   <div id="ui"></div>
   <div id="boot"><h1>भकुण्डो नेपाल</h1><p>Bhakundo Nepal</p><div class="bar"><i id="bootbar"></i></div><p id="bootmsg">Opening the stadium gates</p></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1"></script>
-<script src="kit.js?v=1"></script>
-<script src="body.js?v=1"></script>
-<script src="world.js?v=1"></script>
-<script src="match.js?v=1"></script>
-<script src="sound.js?v=1"></script>
-<script src="main.js?v=1"></script>
-<script src="screens.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="kit.js?v=2"></script>
+<script src="body.js?v=2"></script>
+<script src="fx.js?v=2"></script>
+<script src="world.js?v=2"></script>
+<script src="match.js?v=2"></script>
+<script src="training.js?v=2"></script>
+<script src="sound.js?v=2"></script>
+<script src="main.js?v=2"></script>
+<script src="screens.js?v=2"></script>
 </body>
 </html>

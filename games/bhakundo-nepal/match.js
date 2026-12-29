@@ -61,6 +61,9 @@ class Match{
     if(mine&&wide&&p.hx<0)x+=.16*sm(-.2,.5,bx);if(p.run>0)x+=.17;
     x=clamp(x,-.88,.86);let z=p.hz*(mine?.93:.62)*HZ*d+b.z*(mine?.12:.33);
     if(mine&&bx>.4&&p.hx>.15)z=lerp(z,p.hz*HZ*d*.45,sm(.4,.85,bx)*(wide?.45:.2));
+    if(!mine&&p.hx<.2)x=Math.min(x,Math.max(bx-.07,-.86));               // get back goal-side of the ball
+    if(mine&&b.own&&b.own.t===p.t&&b.own!==p&&p.sup!==undefined){const w=[.7,.5][p.sup]??0;if(w){ // two nearest show for a pass, dropping toward the ball
+      const s=Math.sign(p.z-b.z)||(p.i%2?1:-1),sx=(b.x*d+(p.sup?-3:7))/HX,sz=b.z+s*(p.sup?10:8);x=lerp(x,sx,w);z=lerp(z,sz,w)}}
     // hold the line of the last defender unless the ball is already past it
     if(mine){const line=Math.max(this.line[1-p.t],bx+.02,.02);x=Math.min(x,line+.0)}
     p.tx=x*HX*d;p.tz=clamp(z+Math.sin(this.t*.5+p.wob)*1.5,-HZ+1.5,HZ-1.5)
@@ -78,7 +81,7 @@ class Match{
     if(p.act==='dive'){const f=p.at/p.ad;const v=f<.55?p.dv:p.dv*.1;p.vx=0;p.vz=v}
     if(p.act==='fall'){p.vx*=.94;p.vz*=.94}
     p.x+=p.vx*DT;p.z+=p.vz*DT;p.x=clamp(p.x,-HX-3,HX+3);p.z=clamp(p.z,-HZ-3,HZ+3);
-    p.sp=hyp(p.vx,p.vz);if(p.sp>.6&&!['slide','dive','fall'].includes(p.act))this.face(p,Math.atan2(p.vx,p.vz),this.b.own===p?11:9);
+    p.sp=hyp(p.vx,p.vz);if(p.sp>.6&&!['slide','dive','fall'].includes(p.act))this.face(p,p.sp<2.7&&this.b.own!==p&&this.phase==='play'?Math.atan2(this.b.x-p.x,this.b.z-p.z):Math.atan2(p.vx,p.vz),this.b.own===p?11:9);
     p.ph+=(p.sp>.3?3.2+p.sp*1.62:1.9)*DT;
     if(p.act){p.at+=DT;if(p.at>=p.ad)p.act=''}
     p.cool=Math.max(0,p.cool-DT);p.stun=Math.max(0,p.stun-DT);p.run=Math.max(0,p.run-DT)
@@ -98,14 +101,31 @@ class Match{
   mateFor(p,ax,az,through){ // best teammate in the stick direction
     let best=null,bs=-1e9;const d=this.dir[p.t];for(const q of this.teams[p.t]){if(q===p||q.off)continue;const dx=q.x-p.x,dz=q.z-p.z,l=hyp(dx,dz);if(l<2.5||l>48)continue;const c=(dx*ax+dz*az)/l;if(c<.35)continue;let s=c*c*34-Math.abs(l-15)*.45-this.block(p,q)*7;if(through)s+=dx*d*.4;if(q.role==='GK')s-=12;if(s>bs){bs=s;best=q}}return best}
   block(p,q){const dx=q.x-p.x,dz=q.z-p.z,l=hyp(dx,dz);let n=0;for(const o of this.teams[1-p.t]){if(o.off)continue;const t=((o.x-p.x)*dx+(o.z-p.z)*dz)/l;if(t<1||t>l+1)continue;const s=Math.abs((o.x-p.x)*dz-(o.z-p.z)*dx)/l;n+=clamp(1-(s-.4)/(1+t*.1),0,1)}return n}
-  pass(p,q,o={}){
-    const b=this.b;let tx=q.x,tz=q.z;const d0=hyp(tx-b.x,tz-b.z),T=clamp(d0/14,.3,1.7);tx+=q.vx*T*.8;tz+=q.vz*T*.8;
-    if(o.through){const d=this.dir[p.t];tx+=d*clamp(4+d0*.2,5,10);tz+=q.vz*T*.4;tx=clamp(tx,-HX+5,HX-5)}
-    tx=clamp(tx,-HX+1,HX-1);tz=clamp(tz,-HZ+1,HZ-1);const e=this.err(p,'pas')*(o.lob?.085:.05)*(this.press(p)<1.6?1.5:1);let a=Math.atan2(tx-b.x,tz-b.z)+rnd(-e,e);const l=hyp(tx-b.x,tz-b.z);
+  /* Where a pass will arrive. The pointer on the grass and the kick both use this, so they always agree. */
+  plan(p,q,o={}){
+    const b=this.b;let tx=q.x,tz=q.z;const d0=hyp(tx-b.x,tz-b.z),T=clamp(d0/15,.25,1.6);tx+=q.vx*T*.45;tz+=q.vz*T*.45;
+    if(o.through){const d=this.dir[p.t];tx+=d*clamp(4+d0*.2,5,10);tz+=q.vz*T*.3;tx=clamp(tx,-HX+5,HX-5)}
+    return{q,x:clamp(tx,-HX+1,HX-1),z:clamp(tz,-HZ+1,HZ-1)}}
+  pass(p,q,o={}){this.passTo(p,this.plan(p,q,o),o)}
+  passTo(p,g,o={}){
+    const b=this.b,q=g.q,hum=p.t===this.user,e=hum?0:this.err(p,'pas')*(o.lob?.085:.05)*(this.press(p)<1.6?1.5:1),a=Math.atan2(g.x-b.x,g.z-b.z)+rnd(-e,e),l=hyp(g.x-b.x,g.z-b.z);
     if(o.lob){const T=clamp(.55+l*.035,.8,2.1),v=l/T*1.07;this.act(p,'kick',.5);this.kick(p,Math.sin(a)*v,G9*T/2-.3+(b.y<1?.6:0),Math.cos(a)*v)}
-    else{const v=clamp(7.4+.66*l+(o.through?1.5:0),9,27);this.act(p,'kick',.42);this.kick(p,Math.sin(a)*v,0,Math.cos(a)*v)}
-    p.dir=a;q.run=.8;this.rcv={p:q,t:3};this.st[p.t].pass++;if(p.t===this.user)this.ctl=q}
-  aimPass(p,ax,az,o){const q=this.mateFor(p,ax,az,o.through);if(q)this.pass(p,q,o);else{const b=this.b,v=o.lob?17:16,a=Math.atan2(ax,az);this.act(p,'kick',.42);this.kick(p,Math.sin(a)*v,o.lob?8:0,Math.cos(a)*v);p.dir=a}}
+    else{const v=clamp(8+.68*l+(o.through?1.5:0),9.5,28);this.act(p,'kick',.42);this.kick(p,Math.sin(a)*v,0,Math.cos(a)*v)}
+    p.dir=a;q.run=0;this.rcv={p:q,t:3.2,x:this.in.x,z:this.in.z,m:this.in.m};this.st[p.t].pass++;if(hum)this.ctl=q}
+  /* User passes: a team-mate close to the pointed direction, otherwise the space being pointed at */
+  aimPlan(p,ax,az,o={}){
+    let best=null,bs=-1e9;for(const q of this.teams[p.t]){if(q===p||q.off||q.role==='GK'&&!o.back)continue;const dx=q.x-p.x,dz=q.z-p.z,l=hyp(dx,dz);if(l<2.5||l>(o.lob?52:42))continue;const c=(dx*ax+dz*az)/l;if(c<.86)continue;const s=c*60-Math.abs(l-(o.lob?26:14))*.35;if(s>bs){bs=s;best=q}}
+    if(best)return this.plan(p,best,o);
+    const L=o.lob?24:o.through?20:13,x=clamp(p.x+ax*L,-HX+2,HX-2),z=clamp(p.z+az*L,-HZ+1.5,HZ-1.5);return{q:this.nearest(p.t,x,z,p),x,z,space:true}}
+  aimPass(p,ax,az,o={}){this.passTo(p,this.aimPlan(p,ax,az,o),o)}
+  /* what the pointer should show right now; held is {A,B,C} seconds */
+  pointer(held){
+    const p=this.ctl,i=this.in,b=this.b;if(!p||b.own!==p||!['play','set'].includes(this.phase)||p.stun>0)return null;const k=this.restart?.kind;if(k==='kickoff'&&i.m<=.2)return null;
+    const[ax,az]=this.aimDir(p);if(held.A&&k!=='throw'){const gx=this.goalX(p.t);if(hyp(gx-p.x,p.z)<46)return{x:gx,z:this.aimZ(p)*(GW-.42),shot:true}}
+    const o=held.C||k==='corner'?{lob:true}:{through:held.B>.24&&k!=='throw'};return{...this.aimPlan(p,ax,az,o),...o}}
+  aimZ(p){const i=this.in;return i.m>.2?clamp(i.z*1.15,-1,1):(p.z>0?-.7:.7)}
+  aimDir(p){const i=this.in,k=this.restart?.kind,d=this.dir[p.t];let ax=i.m>.2?i.x/hyp(i.x,i.z):Math.sin(p.dir),az=i.m>.2?i.z/hyp(i.x,i.z):Math.cos(p.dir);
+    if(k==='throw'){az=-Math.sign(p.z)*Math.max(.15,Math.abs(az));const l=hyp(ax,az);ax/=l;az/=l}if(k==='corner'&&i.m<=.2){ax=d*-.12;az=-Math.sign(p.z)*.99}return[ax,az]}
   shoot(p,az,pw){ // az -1..1 across the goal, pw 0..1
     const b=this.b,gx=this.goalX(p.t),dx=gx-b.x,l=hyp(dx,b.z),e=this.err(p,'sho')*(.95+l*.085+Math.max(0,pw-.72)*4.2+(this.press(p)<1.3?.5:0));
     const tz=clamp(az,-1,1)*(GW-.42)+rnd(-e,e),ty=clamp(.25+pw*2.0,.2,2.6)+rnd(-e,e)*.35+Math.max(0,pw-.85)*4;
@@ -154,7 +174,7 @@ class Match{
       if(rank===1&&own.role!=='GK'&&own.x*this.dir[p.t]<HX*.1&&p.t===this.user){this.go(p,own.x-this.dir[p.t]*1.1,own.z*.95,1.02,true,.1);if(d<1.45&&p.cool<=0&&!own.stun&&rnd()<this.lv.help*DT)this.tackle(p,own);return}
       if(rank===1){const gx=-this.dir[p.t]*HX;this.shape(p,att);p.tx=lerp(p.tx,own.x+(gx-own.x)*.25,.55);p.tz=lerp(p.tz,own.z*.75,.55);this.go(p,p.tx,p.tz,L.sp,false);return}
       this.shape(p,att);if(p.hx<-.3){let m=null,ms=9;for(const q of this.teams[1-p.t]){if(q.off||q===own)continue;const s=hyp(q.x-p.tx,q.z-p.tz);if(s<ms){ms=s;m=q}}if(m){p.tx=lerp(p.tx,m.x-this.dir[p.t]*1.8,.6);p.tz=lerp(p.tz,m.z*.94,.6)}}
-      this.go(p,p.tx,p.tz,L.sp*.97,hyp(p.tx-p.x,p.tz-p.z)>9,.6);return}
+      this.go(p,p.tx,p.tz,L.sp*.97,hyp(p.tx-p.x,p.tz-p.z)>(p.x*this.dir[p.t]>b.x*this.dir[p.t]?3:9),.6);return}
     if(att===p.t&&p.hx>0&&p.run<=0&&rnd()<.3*DT)p.run=rnd(1.2,2.4);
     this.shape(p,att);const far=hyp(p.tx-p.x,p.tz-p.z);this.go(p,p.tx,p.tz,(p.run>0?1:far>7?.92:.62)*L.sp,p.run>0,.7);
     if(p.sp<1)this.face(p,Math.atan2(b.x-p.x,b.z-p.z),6)}
@@ -177,6 +197,8 @@ class Match{
     const i=this.in,b=this.b,own=b.own===p,d=this.dir[p.t];
     if(p.stun>0||['slide','fall','dive'].includes(p.act)){return}
     if(own&&p.role==='GK'&&p.hands){this.steer(p,0,0,0);if(i.m>.2)this.face(p,Math.atan2(i.x,i.z),7);p.hold=(p.hold||0)+DT;if(p.hold>6){p.hands=false;this.aiBall(p)}return}
+    const r=this.rcv;if(!own&&r?.p===p&&r.m!==undefined&&!r.free){if(i.m<=.15)r.m=0;else if(r.m<=.15||(i.x*r.x+i.z*r.z)/((i.m*r.m)||1)<.5){r.wait=(r.wait||0)+DT;if(r.wait>.22)r.free=true}else r.wait=0;
+      if(!r.free){const q=this.meet(p);this.go(p,q[0],q[2],1.08,true,.1);return}}
     if(i.m>.15)this.steer(p,i.x,i.z,p.spd*clamp(i.m*1.15,.4,1)*(own?.95:1)*(i.sprint&&p.stam>.05?1.19:1),i.sprint);
     else if(!own&&this.rcv?.p===p){const q=this.meet(p);this.go(p,q[0],q[2],1.05,true,.1)}
     else if(!own&&i.B>0&&b.own&&b.own.t!==p.t){this.go(p,b.own.x+b.own.vx*.25,b.own.z+b.own.vz*.25,1.02,true,.3)}
@@ -192,12 +214,12 @@ class Match{
     if(this.b.own){if(btn==='A')this.slide(p);if(btn==='C'){const c=this.ctl,q=this.live(this.user).filter(q=>q.role!=='GK'&&q!==c).sort((a,b)=>hyp(a.x-this.b.x,a.z-this.b.z)-hyp(b.x-this.b.x,b.z-this.b.z));this.ctl=q[0]}return}
     this.buf={btn,held,t:.75}}
   fire(p,btn,held){
-    const i=this.in,d=this.dir[p.t],kind=this.restart?.kind;let ax=i.m>.2?i.x:Math.sin(p.dir),az=i.m>.2?i.z:Math.cos(p.dir);if(kind==='throw'){if(p.act!=='throw')return;az=-Math.sign(p.z)*Math.max(.15,Math.abs(az));p.act=''}
-    if(kind==='kickoff'&&btn!=='A'){const q=this.nearest(p.t,p.x,p.z,p);this.pass(p,q,{lob:btn==='C'});return}
-    if(kind==='corner'&&i.m<=.2){ax=d*-.12;az=-Math.sign(p.z)}
+    const kind=this.restart?.kind;if(kind==='throw'){if(p.act!=='throw')return;p.act=''}
+    if(kind==='kickoff'&&btn!=='A'&&this.in.m<=.2){this.pass(p,this.nearest(p.t,p.x,p.z,p),{lob:btn==='C'});return}
+    const d=this.dir[p.t],[ax,az]=this.aimDir(p);
     if(p.hands){p.hands=false;p.act=''}
     if(btn==='A'&&kind!=='throw'){const gx=this.goalX(p.t),far=hyp(gx-p.x,p.z);if(far>46||(p.x*d<0&&far>40)){const a=Math.atan2(ax,az);this.act(p,'kick',.5);this.kick(p,Math.sin(a)*22,9,Math.cos(a)*22);return}
-      const z=i.m>.2?clamp(i.z*1.15,-1,1):(p.z>0?-.7:.7);this.shoot(p,z,clamp(held/.75,.12,1))}
+      this.shoot(p,this.aimZ(p),clamp(held/.75,.12,1))}
     else if(btn==='C')this.aimPass(p,ax,az,{lob:true});
     else this.aimPass(p,ax,az,{through:held>.24&&kind!=='throw'})}
   /* ---- step ---- */
@@ -212,6 +234,7 @@ class Match{
     if(!b.own)this.predict();if(this.rcv&&(this.rcv.t-=DT)<0)this.rcv=null;if(this.buf&&(this.buf.t-=DT)<0)this.buf=null;
     if(this.phase==='set'){this.setStep(att);this.snap();return}
     if(this.user>=0&&(!b.own||b.own.t!==this.user)&&!(this.rcv&&this.rcv.p.t===this.user)){if(!this.ctl||this.ctl.off||this.ctl.role==='GK')this.autoSwitch(true);else if(!b.own&&(this.t*4|0)!==((this.t-DT)*4|0))this.autoSwitch()}
+    for(const p of this.all)p.sup=undefined;if(b.own&&b.own.role!=='GK')this.live(b.own.t).filter(p=>p!==b.own&&p.role!=='GK').map(p=>[hyp(p.x-b.x,p.z-b.z),p]).sort((a,b)=>a[0]-b[0]).slice(0,2).forEach((q,i)=>q[1].sup=i);
     for(const t of[0,1]){const ref=b.own?[b.own.x,0,b.own.z]:this.path[3];const L=this.live(t).filter(p=>p.role!=='GK').sort((p,q)=>hyp(p.x-ref[0],p.z-ref[2])-hyp(q.x-ref[0],q.z-ref[2]));let k=0;for(const p of this.live(t)){if(p===this.ctl)continue;const busy=p.stun>0||['slide','fall','dive'].includes(p.act);if(busy){if(!['slide','dive'].includes(p.act))this.steer(p,0,0,0);continue}if(b.own===p){this.aiBall(p);continue}let r=L.indexOf(p);if(t===this.user&&this.ctl&&L.indexOf(this.ctl)<r)r-=1,r=Math.max(r,1);if(t===this.user&&r===0&&b.own)r=1;this.aiOff(p,att,r)}}
     if(this.ctl)this.userDrive(this.ctl);
     for(const p of this.all)if(!p.off)this.move(p);this.separate();this.slides();this.ballStep();this.snap()}

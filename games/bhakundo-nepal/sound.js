@@ -5,6 +5,9 @@ const Snd={
     const n=this.noise=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.18;d[i]=l+(Math.random()*2-1)*.12}
     const s=c.createBufferSource();s.buffer=n;s.loop=true;const f=this.cf=c.createBiquadFilter();f.type='bandpass';f.frequency.value=620;f.Q.value=.5;const g=this.cg=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(m);s.start();
     this.mus=c.createGain();this.mus.gain.value=.34;this.mus.connect(m);this.apply()}catch(e){this.ctx=null}},
+  /* Sayaun Thunga Phulka, opening phrase: recording by the U.S. Navy Band, public domain */
+  async anthem(){if(!this.ctx||!S.sound)return;try{this.ab??=await fetch('anthem.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>this.ctx.decodeAudioData(b,y,n)));if(game.view!=='intro')return;const s=this.an=this.ctx.createBufferSource(),g=this.ag=this.ctx.createGain();s.buffer=this.ab;g.gain.value=.95;s.connect(g);g.connect(this.out);s.start()}catch(e){}},
+  anthemOff(){if(this.an){const t=this.ctx.currentTime;this.ag.gain.setTargetAtTime(0,t,.12);try{this.an.stop(t+.6)}catch(e){}this.an=null}},
   apply(){if(this.out)this.out.gain.value=S.sound?.8:0},
   crowd(v){if(this.cg){const t=this.ctx.currentTime;this.cg.gain.setTargetAtTime(.1+v*.5,t,.25);this.cf.frequency.setTargetAtTime(560+v*420,t,.3)}},
   quiet(){if(this.cg)this.cg.gain.setTargetAtTime(.03,this.ctx.currentTime,.3)},
