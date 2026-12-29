@@ -35,5 +35,6 @@ const Saver={
     g.fillStyle='rgba(16,22,30,.8)';g.fillRect(32,104,392,46);label(g,this.txt[2],228,129,28,'#fff',null,370);label(g,'BHAKUNDO NEPAL',w-130,h-34,28,'#ffffff','rgba(0,0,0,.45)')},
   stop(){return new Promise(r=>{if(!this.live)return r(null);this.live=false;this.rec.onstop=()=>{try{this.ad&&Snd.out.disconnect(this.ad)}catch(e){}const t=this.rec.mimeType||this.type(),mp=/mp4/.test(t);r(new File(this.parts,`bhakundo-goal-${Date.now()}.${mp?'mp4':'webm'}`,{type:mp?'video/mp4':'video/webm'}))};this.rec.stop()})},
   async give(f){if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:'Bhakundo Nepal'});return true}catch(e){if(e.name==='AbortError')return false}}
-    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true},
+    return this.download(f)},
+  download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true},
 };
