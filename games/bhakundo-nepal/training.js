@@ -20,7 +20,7 @@ class Training extends Match{
     else if(T.kind==='defend'&&p.t===0)this.finish(true);
     else if(T.kind==='skills'&&p.t===1)this.finish(false);
     else if(T.kind==='shoot'&&p.t===1)this.finish(false)}
-  step(){this.clock=0;if(this.tr.kind==='skills'&&!this.ended&&this.b.own===this.P(0,9)&&this.P(0,9).x>this.P(1,3).x+4&&this.P(0,9).x>4)this.finish(true);if(this.phase==='dead'){if(Math.abs(this.b.x)>HX)this.netBox(this.b)}super.step();this.clock=0}
+  step(){this.clock=0;if(this.tr.kind==='skills'&&!this.ended&&this.b.own===this.P(0,9)&&this.P(0,9).x>this.P(1,3).x+2.2&&this.P(0,9).x>-2)this.finish(true);if(this.phase==='dead'){if(Math.abs(this.b.x)>HX)this.netBox(this.b)}super.step();this.clock=0}
   snap(){}
 }
 /* Turns a replay into a video file: picture plus score line, with match sound */

@@ -56,7 +56,7 @@ function skyLight(k){if(_sky[k.top])return _sky[k.top];if(!ENV.r3)return null;co
   const p=new THREE.PMREMGenerator(ENV.r3),e=p.fromScene(s,.03).texture;p.dispose();return _sky[k.top]=e}
 class World{
   constructor(scene){this.scene=scene;this.g=null;this.time=0;this.ex=.2;
-    this.sun=new THREE.DirectionalLight('#fff',1);this.sun.castShadow=true;const c=this.sun.shadow.camera;c.left=-34;c.right=34;c.top=30;c.bottom=-30;c.near=10;c.far=170;this.sun.shadow.bias=-.0012;this.sun.shadow.normalBias=.02;
+    this.sun=new THREE.DirectionalLight('#fff',1);this.sun.castShadow=true;const c=this.sun.shadow.camera;c.left=-44;c.right=44;c.top=36;c.bottom=-36;c.near=10;c.far=170;this.sun.shadow.bias=-.0012;this.sun.shadow.normalBias=.02;
     this.hemi=new THREE.HemisphereLight('#fff','#777',.7);this.rim=new THREE.DirectionalLight('#cfe2ff',.3);this.rim.position.set(10,30,-40);scene.add(this.sun,this.sun.target,this.hemi,this.rim)}
   shadows(on,size=1024){this.sun.castShadow=on;if(this.sun.shadow.mapSize.x!==size){this.sun.shadow.mapSize.set(size,size);this.sun.shadow.map?.dispose();this.sun.shadow.map=null}}
   dispose(){if(!this.g)return;this.g.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});this.scene.remove(this.g);this.g=null}

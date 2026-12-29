@@ -185,3 +185,8 @@ tr.me td{background:#ffb81c2b;color:var(--acc)}
 #penpick svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:3.4}#penpick.done button{background:var(--glass);color:var(--ink)}#penpick.done b{display:none}#penpick.done button.on{background:var(--acc);color:var(--on)}
 
 .skh{margin:1em 0 0}.how b svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.how.sk strong{color:var(--acc);margin-right:.35em}
+/* thumb controls laid out like DLS: B and A side by side, C above A */
+.ctl{width:5.4em;height:5.4em;background:#0f17207a;border-color:#ffffff8c}#bA{right:1.3em;bottom:1em;width:5.4em;height:5.4em;background:#ffb81cb8}#bB{right:7.6em;bottom:1em}#bC{right:1.3em;bottom:7.3em}
+#base{width:9.6em;height:9.6em;left:1.8em;bottom:1.4em}#knob{width:4.2em;height:4.2em;margin:-2.1em}
+#next{position:absolute;left:0;top:0;width:.95em;height:.95em;margin:-1.3em 0 0 -.48em;border-radius:50% 50% 50% 0;rotate:0deg;pointer-events:none;will-change:transform}#next::before{content:'';position:absolute;inset:0;border-radius:50% 50% 0 50%;transform:rotate(45deg);background:#ffffff80;border:.1em solid #ffffffa0}#next.on::before{background:var(--acc);border-color:#fff}
+#hud.cut #next,#hud.intro #next,#hud.dive #next{display:none}
