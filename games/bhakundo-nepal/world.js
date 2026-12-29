@@ -20,7 +20,14 @@ function bakeTurf(){
    vec2 g=vec2(abs(vW.x)-47.5,vW.y);float wear=exp(-(g.x*g.x/7.+g.y*g.y/13.))+.8*exp(-(pow(abs(vW.x)-39.,2.)/1.2+vW.y*vW.y/1.2))+.55*exp(-dot(vW,vW)/5.)+.35*exp(-pow(abs(abs(vW.y)-33.2),2.)/.8)*step(abs(vW.x),44.);
    wear*=smoothstep(.25,.75,vn(vW*1.3)*.6+vn(vW*4.5)*.4+wear*.25);
    gl_FragColor=vec4(mix(.8,1.12,band)*(.8+.42*n)*.7,smoothstep(.52,.75,vn(vW*.2+7.))*.45,clamp(wear,0.,.72),.75+.25*vn(vW*7.));}`,{});
-  q.m.material.blending=THREE.NoBlending;const old=r3.getRenderTarget();r3.setRenderTarget(rt);r3.render(q.s,new THREE.OrthographicCamera(-1,1,1,-1,0,1));r3.setRenderTarget(old);q.m.material.dispose();return TURF.rt=rt}
+  q.m.material.blending=THREE.NoBlending;const old=r3.getRenderTarget();r3.setRenderTarget(rt);r3.render(q.s,new THREE.OrthographicCamera(-1,1,1,-1,0,1));r3.setRenderTarget(old);q.m.material.dispose();
+  // a copy in normal memory: the phone can empty its graphics memory at any time, and then this one is simply sent again
+  const w=rt.width,h=rt.height;let px=new Uint8Array(w*h*4),W=w,H=h;try{r3.readRenderTargetPixels(rt,0,0,w,h,px)}catch(e){}rt.dispose();const at=(x,y)=>px[((h*y|0)*w+(w*x|0))*4+3];if(![[.5,.5],[.1,.1],[.9,.2],[.2,.9],[.8,.8]].every(([x,y])=>at(x,y)>150)){W=512;H=336;px=turfByHand(W,H)}
+  const t=new THREE.DataTexture(px,W,H,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=r3.capabilities.isWebGL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.generateMipmaps=r3.capabilities.isWebGL2;t.anisotropy=ENV.aniso||4;t.needsUpdate=true;return TURF.rt={texture:t}}
+/* the same picture worked out without the graphics chip, smaller, for a phone where that fails */
+function turfByHand(w,h){const f=v=>v-Math.floor(v),h2=(x,y)=>{let a=f(x*123.34),b=f(y*456.21);const d=a*(a+45.32)+b*(b+45.32);a+=d;b+=d;return f(a*b)},vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return lerp(lerp(h2(i,j),h2(i+1,j),a),lerp(h2(i,j+1),h2(i+1,j+1),a),b)},ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},P=new Uint8Array(w*h*4);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=((i+.5)/w-.5)*TURF.w,y=((j+.5)/h-.5)*TURF.h,band=ss(-.12,.12,Math.sin((x+(vn(x*.6,y*.6)-.5)*.35)*Math.PI/5)),n=vn(x*.11,y*.11)*.55+vn(x*.45,y*.45)*.3+vn(x*2.1,y*2.1)*.15,g=Math.abs(x)-47.5;let e=Math.exp(-(g*g/7+y*y/13))+.8*Math.exp(-((Math.abs(x)-39)**2/1.2+y*y/1.2))+.55*Math.exp(-(x*x+y*y)/5)+(Math.abs(x)<44?.35*Math.exp(-((Math.abs(y)-33.2)**2)/.8):0);e*=ss(.25,.75,vn(x*1.3,y*1.3)*.6+vn(x*4.5,y*4.5)*.4+e*.25);
+    const o=(j*w+i)*4;P[o]=255*Math.min(1,lerp(.8,1.12,band)*(.8+.42*n)*.7);P[o+1]=255*ss(.52,.75,vn(x*.2+7,y*.2+7))*.45;P[o+2]=255*clamp(e,0,.72);P[o+3]=255*(.75+.25*vn(x*7,y*7))}return P}
 function grassShader(s){s.uniforms.uTurf={value:TURF.rt.texture};
   s.vertexShader='varying vec2 vW;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n vW=position.xz/vec2(${TURF.w.toFixed(1)},${TURF.h.toFixed(1)})+.5;`);
   s.fragmentShader='varying vec2 vW;uniform sampler2D uTurf;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -55,9 +62,9 @@ function skyLight(k){if(_sky[k.top])return _sky[k.top];if(!ENV.r3)return null;co
   const s=new THREE.Scene(),t=tex(c),m=new THREE.Mesh(new THREE.SphereGeometry(50,24,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide}));s.add(m);const l=new THREE.Mesh(new THREE.SphereGeometry(5,12,8),new THREE.MeshBasicMaterial({color:'#ffffff'}));l.position.set(...k.dir).normalize().multiplyScalar(40);s.add(l);
   const p=new THREE.PMREMGenerator(ENV.r3),e=p.fromScene(s,.03).texture;p.dispose();return _sky[k.top]=e}
 class World{
-  /* Phones drop pictures that live only on the graphics chip (after switching apps, or when memory runs short). The pitch, the sky light and the clouds are such pictures: a real one is never empty */
-  whole(){const r=ENV.r3,t=TURF.rt;if(!t||!r||r.getContext().isContextLost())return true;const p=new Uint8Array(4);r.readRenderTargetPixels(t,t.width>>1,t.height>>1,1,1,p);return p[3]>20}
-  redraw(){TURF.rt=null;for(const k in _sky)delete _sky[k];FX.cache={};FX.rt=null;const a=this.args;if(!a)return;this.key=null;this.build(...a);this.scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
+  /* Phones drop pictures that live only on the graphics chip (after switching apps, or when memory runs short). The sky light and the clouds are such pictures. A small white mark is kept there too: when it is gone, so are they */
+  whole(){const r=ENV.r3;if(!r||r.getContext().isContextLost())return true;if(!this.mark){const m=this.mark=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false}),c=new THREE.Color(),a=r.getClearAlpha();r.getClearColor(c);r.setRenderTarget(m);r.setClearColor('#ffffff',1);r.clear();r.setRenderTarget(null);r.setClearColor(c,a);return true}const p=new Uint8Array(4);r.readRenderTargetPixels(this.mark,1,1,1,1,p);return p[3]>200}
+  redraw(){this.lost=(this.lost||0)+1;this.mark=null;this.whole();TURF.rt?.texture.dispose();for(const k in _sky)delete _sky[k];FX.cache={};FX.rt=null;const a=this.args;if(!a)return;this.key=null;this.build(...a);this.scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
   constructor(scene){this.scene=scene;this.g=null;this.time=0;this.ex=.2;
     this.sun=new THREE.DirectionalLight('#fff',1);this.sun.castShadow=true;const c=this.sun.shadow.camera;c.left=-44;c.right=44;c.top=36;c.bottom=-36;c.near=10;c.far=170;this.sun.shadow.bias=-.0012;this.sun.shadow.normalBias=.02;
     this.hemi=new THREE.HemisphereLight('#fff','#777',.7);this.rim=new THREE.DirectionalLight('#cfe2ff',.3);this.rim.position.set(10,30,-40);scene.add(this.sun,this.sun.target,this.hemi,this.rim)}
