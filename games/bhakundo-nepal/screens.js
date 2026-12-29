@@ -3,7 +3,9 @@ const ui=$('#ui');let act={};
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M15 4 7 12l8 8"/></svg>';
 ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;Snd.init();Snd.click();const[n,...v]=b.dataset.a.split(':');act[n]?.(...v)});
 const top_=(t,extra='')=>`<div class="top"><button class="back" data-a="back" aria-label="Back">${ARROW}</button><h2>${t}</h2><span class="sp"></span>${extra}</div>`;
-const heroP=id=>{const s=squad(id);return s[9]};
+/* the captain stands at the front of the menus; the kit room needs a player in the outfield shirt */
+const heroP=id=>squad(id)[capOf(id)||9];
+const lead=id=>{const i=capOf(id);return{p:squad(id)[i],id,kit:kitOf(id,i?'home':'gk'),keeper:!i,size:1024,captain:true}};
 const mood=(v,id=S.club)=>{curView=v;world.build(id)};
 const keepScroll=fn=>{const p=ui.querySelector('.panel'),y=p?.scrollTop||0;fn();const q=ui.querySelector('.panel');if(q)q.scrollTop=y};
 const TROPHY='<svg class="tro" viewBox="0 0 80 90"><path d="M20 16H7c0 18 8 26 19 27M60 16h13c0 18-8 26-19 27" fill="none" stroke="#d98a10" stroke-width="5"/><path d="M18 8h44c0 28-5 44-22 48C23 52 18 36 18 8z" fill="#ffc02e"/><path d="M40 8h22c0 28-5 44-22 48z" fill="#f09a14"/><path d="M35 54h10v14H35z" fill="#d98a10"/><path d="M24 68h32v12H24z" fill="#c8102e"/><path d="m40 17 3.6 8 8.6.8-6.500 5.800 2 8.600L40 35.600l-7.700 4.600 2-8.600-6.500-5.800 8.600-.8z" fill="#fff6d8"/></svg>';
@@ -14,7 +16,7 @@ const LENS=[2,4,6,10];
 const screens={
  home(){followClub();Fresh.look();
   act={cont:()=>Kept.play(Kept.newest()),reps:()=>screens.replays(),cups:()=>screens.cups(Cup.won('league')?S.club:'won'),rec:()=>screens.records(),train:()=>screens.train(),play:()=>screens.setup(),league:()=>screens.league(),kit:()=>screens.kit(),squad:()=>screens.squad(),clubs:()=>screens.clubs(),set:()=>screens.settings(),how:()=>screens.howto(),full:goFull,wave:()=>{nam=3}};
-  const c=club(S.club),p=heroP(S.club);mood('home');view.spin=.22;showHero({p,id:S.club,kit:kitOf(S.club,'home'),size:1024,captain:capOf(S.club)===9});
+  const c=club(S.club),p=squad(S.club)[capOf(S.club)];mood('home');view.spin=.22;showHero(lead(S.club));
   const r=S.record,opp=S.opp&&S.opp!==S.club?S.opp:CLUBS.find(q=>q.id!==S.club).id,L=S.league,kept=Kept.newest();ui.innerHTML=`<div class="hub${kept?' has':''}"><div class="brand"><h1>भकुण्डो नेपाल</h1></div>${kept?`<button class="go cont" data-a="cont"><b>Continue</b><span>${Kept.text(kept)}${kept.league?', league':kept.cup?', '+CUPS[kept.cup].n:''}</span></button>`:''}
    <button class="go main" data-a="play"><img class="m1" alt="" src="${crestURL(S.club)}"><i>VS</i><img class="m2" alt="" src="${crestURL(opp)}"><b>Play match</b><span>${c.name} against ${club(opp).name}</span></button>
    <button class="go" data-a="league">${TROPHY}<b>Province League</b><span>${L?L.round>=7?'Season finished':'Round '+(L.round+1)+' of 7':'Start a season'}</span></button>
@@ -24,13 +26,13 @@ const screens={
    <button class="go" data-a="kit"><img class="jer" alt="" src="${jerseyThumb({...kitOf(S.club,'home'),sponsor:''},S.club,200).toDataURL()}"><b>Kit room</b><span>Design your jersey</span></button>
    <button class="go" data-a="train">${PITCH}<b>Training</b><span>Shoot, pass, defend</span></button></div>
    <button class="who" data-a="clubs" aria-label="Your club"><img alt="" src="${crestURL(S.club)}"><div style="text-align:left"><b>${c.name} ${c.np}</b><span>${r.w} won, ${r.d} drawn, ${r.l} lost</span><u>Change</u></div></button>
-   <div class="star"><b>${esc(p.name)}</b>Number ${p.num}, rated ${rating(p)}</div>
+   <div class="star"><b>${esc(p.name)}</b>Captain, number ${p.num}, rated ${rating(p)}</div>
    <div class="corner"><button class="btn sm" data-a="reps">Replays</button><button class="btn sm" data-a="how">Controls</button><button class="btn sm" data-a="set">Settings</button><button class="btn sm" data-a="full">Full screen</button></div>`;
   setTimeout(()=>{const im=$('#hpor'),q=squad(S.club)[7];if(im)im.src=portrait(q,S.club,kitOf(S.club,'home'),false);const cu=$('#hcup');if(cu)cu.src=trophyPic(Object.keys(S.cups.won).pop()||'league')},60);
  },
  clubs(){
   let id=S.club;act={back:()=>screens.home(),pick:v=>{id=v;draw()},use:()=>{if(S.club!==id){S.club=id;save()}screens.home()}};
-  const draw=()=>{const c=club(id),s=squad(id),av=(k,f)=>{const q=s.filter(f);return Math.round(q.reduce((a,p)=>a+p[k],0)/q.length)};mood('clubs',id);showHero({p:heroP(id),id,kit:kitOf(id,'home'),size:1024});nam=1.6;
+  const draw=()=>{const c=club(id),s=squad(id),av=(k,f)=>{const q=s.filter(f);return Math.round(q.reduce((a,p)=>a+p[k],0)/q.length)};mood('clubs',id);showHero(lead(id));nam=1.6;
    const M=(n,v)=>`<div class="meter"><span>${n}</span><i style="--v:${v}%"></i><b>${v}</b></div>`;
    ui.innerHTML=top_('Choose your province',`<button class="btn sm" data-a="use">Play as ${c.name}</button>`)+`<div class="clubinfo"><h2>${c.name} ${c.np}</h2><p>${c.nick}</p>${M('Attack',av('sho',p=>/ST|W/.test(p.role||'')||p.num>=9))}${M('Midfield',av('pas',p=>[6,8,10].includes(p.num)))}${M('Defence',av('def',p=>p.num>=2&&p.num<=5))}<dl style="margin-top:.6em"><dt>Capital</dt><dd>${c.seat}</dd><dt>Ground</dt><dd>${c.ground}</dd></dl></div>
     <div class="crests">${CLUBS.map(q=>`<button class="tile ${q.id===id?'on':''}" data-a="pick:${q.id}"><img alt="" src="${crestURL(q.id)}">${q.name}</button>`).join('')}</div>`};draw();
