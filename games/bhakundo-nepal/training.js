@@ -1,5 +1,5 @@
 /* Training: three short drills on a quiet pitch, no clock and no opponent score */
-const DRILLS={shoot:{n:'Shooting',d:'You against the keeper. Aim with the stick, hold A for power.',on:[[8,9,10],[0]]},pass:{n:'Passing',d:'Keep the ball away from two chasers. The pointer shows where each pass will go.',on:[[4,5,6,7,8,9],[6,7]]},defend:{n:'Defending',d:'Win the ball back. Hold B to press, A to slide, C to switch player.',on:[[0,2,3,6],[7,8,9]]}};
+const DRILLS={shoot:{n:'Shooting',d:'You against the keeper. Aim with the stick, hold A for power.',on:[[8,9,10],[0]]},pass:{n:'Passing',d:'Keep the ball away from two chasers. The ring shows who gets the pass.',on:[[4,5,6,7,8,9],[6,7]]},defend:{n:'Defending',d:'Win the ball back. Press B up close to take it, A to slide, C to switch.',on:[[0,2,3,6],[7,8,9]]}};
 class Training extends Match{
   constructor(o){super(o);this.tr={kind:o.drill,n:0,tries:0,best:0};const on=DRILLS[o.drill].on;this.all.forEach(p=>p.off=!on[p.t].includes(p.i));this.drill()}
   drill(){

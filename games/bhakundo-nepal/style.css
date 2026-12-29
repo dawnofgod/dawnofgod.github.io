@@ -175,3 +175,9 @@ tr.me td{background:#ffb81c2b;color:var(--acc)}
 .lu{overflow:hidden;padding-top:1.15em}.lu::before{content:'';position:absolute;left:0;right:0;top:0;height:.4em;background:var(--dhaka) 0 0/auto 100%}
 .crests{background:var(--sheet)}.star{z-index:1}
 .top .btn,.top .tabs button{min-height:2.45em}
+/* penalty: the keeper's side */
+#penpick{position:absolute;inset:0;display:none;pointer-events:none}#hud.dive #penpick{display:block}#hud.dive #pad,#hud.dive .ctl,#hud.dive #radar,#hud.dive #tag,#hud.dive #hint{display:none}
+#penpick b{position:absolute;left:50%;bottom:1.6em;transform:translateX(-50%);background:var(--glass);border-radius:2em;padding:.4em 1.2em;font:700 1.3em/1.2 'Khand',sans-serif;white-space:nowrap}
+#penpick button{position:absolute;bottom:3em;width:6.8em;height:3.4em;border-radius:.9em;background:var(--acc);color:var(--on);font:700 1.7em/1 'Khand',sans-serif;font-size:1.5em;display:flex;align-items:center;justify-content:center;gap:.35em;pointer-events:auto;box-shadow:0 .2em .8em #0006}#penpick button[data-s="-1"]{left:1.2em}#penpick button[data-s="1"]{right:1.2em}
+#penpick svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:3.4}#penpick.done button{background:var(--glass);color:var(--ink)}#penpick.done b{display:none}#penpick.done button.on{background:var(--acc);color:var(--on)}
+
