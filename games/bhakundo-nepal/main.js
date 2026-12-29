@@ -173,7 +173,7 @@ function replayFrame(dt){const r=game.rep,c=game.clip,n=c.length;r.f+=dt*60*(r.c
 function saveReplay(){const r=game.rep;if(Saver.live||game.saving)return;$('#saver').textContent='Recording';$('#skip').textContent='Finish';r.f=r.cut?Math.max(0,game.clip.length-150):0;r.last=undefined;try{Saver.start()}catch(e){$('#saver').textContent='Cannot save here';$('#skip').textContent='Skip'}}
 /* while recording, this button never throws the video away: it jumps to the goal if that is not on film yet, then saves */
 function skipReplay(){const r=game.rep;if(game.saving)return;if(!Saver.live){finishGoal();return}let g=game.clip.findIndex(q=>Math.abs(q.b[0])>HX);if(g<0)g=game.clip.length-40;if(r.f<g+12)r.f=Math.max(r.f,g-25);else doneSaving()}
-async function doneSaving(){if(game.saving)return;game.saving=true;let f=null;try{f=await Saver.stop();if(f)Saver.download(f)}catch(e){f=null}game.saving=false;if(!game.match)return;if(f)game.video=f;finishGoal();say(f?'भिडियो सेभ भयो':'भिडियो सेभ भएन',f?'Goal video saved to downloads':'The video could not be saved')}
+async function doneSaving(){if(game.saving)return;game.saving=true;let f=null;try{f=await Saver.stop();if(f)Saver.download(f)}catch(e){f=null}game.saving=false;if(!game.match)return;if(f)game.video=f;const who=game.match.goals.at(-1)?.p.d.name;finishGoal();if(f)Backup.add(f,who);say(f?'भिडियो सेभ भयो':'भिडियो सेभ भएन',f?'Goal video saved to downloads':'The video could not be saved')}
 function finishGoal(){if(Saver.live)Saver.stop();game.paused=false;game.rep=null;game.clip=null;$('#reptools').className='';$('#goal').className='';$('#hud').className='';game.match.rec=[];game.match.afterGoal();game.view='play';game.snap=true;wipe();hud(true)}
 
 let hudKey='';const rc=$('#radar').getContext('2d');
