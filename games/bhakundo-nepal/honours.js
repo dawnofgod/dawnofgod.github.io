@@ -27,7 +27,7 @@ function countMatch(m){const id=m.ids[m.user],T=S.stats[id]=S.stats[id]||[];for(
 const Lift={
   on:null,
   async start(id,done){
-    const c=CUPS[id],w=Cup.won(id),me=w?.club||S.club,kit=kitOf(me,'home');game.mode='load';Snd.play(false);act={};ui.innerHTML=`<div class="full one" style="--c:${kit.c1};--t:${lum(kit.c1)>.55?'#20060b':'#fff'}"><div class="side"><img alt="" src="${trophyPic(id,300)}"><h2>${c.n}</h2></div></div>`;await tick();
+    const c=CUPS[id],w=Cup.won(id),me=w?.club||S.club,kit=kitOf(me,'home');game.mode='load';act={};ui.innerHTML=`<div class="full one" style="--c:${kit.c1};--t:${lum(kit.c1)>.55?'#20060b':'#fff'}"><div class="side"><img alt="" src="${trophyPic(id,300)}"><h2>${c.n}</h2></div></div>`;await tick();
     if(hero)hero.group.visible=false;clearMen();const at=id==='league'?me:c.pr;world.build(at,kit.c1);await tick();checkGL();
     const L=this.on={id,done,t:0,shot:0,g:new THREE.Group(),at,me,w};const s=squad(me),order=[9,7,5,10,1,8,4,6,2,3,0],size=tier>0?768:512;
     for(let k=0;k<11;k++){const i=order[k],gk=i===0,f=new Footballer({p:s[i],kit:gk?(S.kits[me]?.gk||KEEPER_KIT):kit,id:me,keeper:gk,size});scene.add(f.group);game.men.push(f);if(k%3===2)await tick()}
@@ -53,7 +53,7 @@ const Lift={
   after(){const L=this.on;if(!L||L.shot||L.t<4.6)return;L.shot=1;const c=CUPS[L.id],w=Cup.won(L.id),d=R3.domElement,k=mk(960,540),g=k.getContext('2d'),r=Math.min(d.width/960,d.height/540),sw=960*r,sh=540*r;g.imageSmoothingQuality='high';g.drawImage(d,(d.width-sw)/2,(d.height-sh)*.4,sw,sh,0,0,960,540);
     const q=g.createLinearGradient(0,380,0,540);q.addColorStop(0,'rgba(4,20,16,0)');q.addColorStop(1,'rgba(4,20,16,.92)');g.fillStyle=q;g.fillRect(0,380,960,160);drawCrest(g,L.me,28,438,72);g.textAlign='left';g.fillStyle='#ffc531';g.font='700 40px Khand, sans-serif';g.fillText(c.n+' champions',118,488);g.fillStyle='#fff';g.font='400 21px Mukta, sans-serif';g.fillText([club(L.me).name,w?.score?`${w.score.join(' - ')}${w.pens?` (${w.pens.join(' - ')} on penalties)`:''} against ${club(w.opp).name}`:'',w?.at?new Date(w.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):''].filter(Boolean).join(', '),118,518);
     const f=$('#flash');if(f)f.className='on';k.toBlob(async b=>{if(!b)return;try{if(!w?.pic||!await Album.get(L.id)){await Album.put(L.id,b);if(w){w.pic=1;save()}}}catch(e){}},'image/jpeg',.84)},
-  stop(){const L=this.on;if(!L)return;this.on=null;freeMesh(L.cup);L.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();[].concat(o.material).forEach(m=>{m.map?.dispose();m.dispose()})}});scene.remove(L.g);clearMen();blobs.visible=tier===0;world.near.visible=true;Snd.quiet();game.mode='menu';if(hero)hero.group.visible=true;L.done();Snd.play(true)}
+  stop(){const L=this.on;if(!L)return;this.on=null;freeMesh(L.cup);L.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();[].concat(o.material).forEach(m=>{m.map?.dispose();m.dispose()})}});scene.remove(L.g);clearMen();blobs.visible=tier===0;world.near.visible=true;Snd.quiet();game.mode='menu';if(hero)hero.group.visible=true;L.done();}
 };
 const dateOf=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
 Object.assign(screens,{

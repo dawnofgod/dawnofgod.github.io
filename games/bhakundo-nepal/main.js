@@ -72,7 +72,7 @@ function pickKits(h,a){ // away side changes only when the shirts would be hard 
   const gap=(p,q)=>Math.min(dist(p.c1,q.c1),(dist(p.c1,q.c1)+dist(p.shorts,q.shorts)+dist(p.c2,q.c2))/2),H=[kitOf(h,'home'),kitOf(h,'away')],A=[kitOf(a,'home'),kitOf(a,'away')];
   let best=null,bs=-1;for(const[i,j]of[[0,0],[0,1],[1,0],[1,1]]){const g=gap(H[i],A[j]);if(g>=170)return[H[i],A[j]];if(g>bs){bs=g;best=[H[i],A[j]]}}return best}
 async function startMatch(o){ // {home,away,user,league}
-  game.mode='load';Snd.play(false);const ks=o.kits||pickKits(o.home,o.away);game.kits=ks;screens.loading(o,ks);await tick();
+  game.mode='load';const ks=o.kits||pickKits(o.home,o.away);game.kits=ks;screens.loading(o,ks);await tick();
   if(hero)hero.group.visible=false;clearMen();world.build(o.venue||o.home,ks[1].c1);await tick();
   const m=game.match=new(o.drill?Training:Match)({drill:o.drill,home:o.home,away:o.away,user:o.user,level:o.level??S.level,half:o.half??S.len*30,ko:!!o.cup,ev:onEvent});const saved=o.saved;if(saved)Kept.unpack(m,saved);game.o=saved?{home:o.home,away:o.away,user:o.user,league:o.league,cup:o.cup,stage:o.stage,venue:o.venue}:o;game.over=false;game.gkKits=o.gk||[0,1].map(t=>S.kits[m.ids[t]]?.gk||(t?KEEPER_KIT2:KEEPER_KIT));
   const size=(window.devicePixelRatio||1)>1&&tier>0?768:512;
@@ -233,6 +233,6 @@ function pauseGame(){if(game.mode!=='match'||game.paused)return;game.paused=true
 /* one animation frame: input, players, ball, camera, picture, always in that order */
 let last=null;
 function frame(t){requestAnimationFrame(frame);if(last===null){last=t;return}const ms=t-last;last=t;let dt=Math.min(ms/1000,FEEL.MAX_DT);for(const f of[60,120,90])if(Math.abs(dt-1/f)<.0012){dt=1/f;break} // remove timer noise
-  game.time+=dt;if(game.mode==='load')return;FX.calm=game.mode==='match'&&!game.rep&&game.view==='play';
+  game.time+=dt;Snd.theme(S.sound&&S.music&&!document.hidden&&!Snd.an&&(game.mode==='menu'||game.mode==='match'&&game.paused));if(game.mode==='load')return;FX.calm=game.mode==='match'&&!game.rep&&game.view==='play';
   if(world.g&&game.time-(game.glAt||0)>4&&!(game.mode==='match'&&!game.paused&&!game.rep&&game.match?.phase==='play')){game.glAt=game.time;checkGL()}
   if(game.mode==='match'&&game.match)matchFrame(dt);else if(game.mode==='lift')Lift.frame(dt);else if(world.g)menuCam(dt);FX.t.value=game.time;FX.post(R3,scene,cam,world.sky?club(world.key.split('#')[0]).sky:'day',dt);if(game.mode==='lift')Lift.after();Saver.frame();perf(ms)}
