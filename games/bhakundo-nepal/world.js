@@ -55,13 +55,16 @@ function skyLight(k){if(_sky[k.top])return _sky[k.top];if(!ENV.r3)return null;co
   const s=new THREE.Scene(),t=tex(c),m=new THREE.Mesh(new THREE.SphereGeometry(50,24,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide}));s.add(m);const l=new THREE.Mesh(new THREE.SphereGeometry(5,12,8),new THREE.MeshBasicMaterial({color:'#ffffff'}));l.position.set(...k.dir).normalize().multiplyScalar(40);s.add(l);
   const p=new THREE.PMREMGenerator(ENV.r3),e=p.fromScene(s,.03).texture;p.dispose();return _sky[k.top]=e}
 class World{
+  /* Phones drop pictures that live only on the graphics chip (after switching apps, or when memory runs short). The pitch, the sky light and the clouds are such pictures: a real one is never empty */
+  whole(){const r=ENV.r3,t=TURF.rt;if(!t||!r||r.getContext().isContextLost())return true;const p=new Uint8Array(4);r.readRenderTargetPixels(t,t.width>>1,t.height>>1,1,1,p);return p[3]>20}
+  redraw(){TURF.rt=null;for(const k in _sky)delete _sky[k];FX.cache={};FX.rt=null;const a=this.args;if(!a)return;this.key=null;this.build(...a);this.scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
   constructor(scene){this.scene=scene;this.g=null;this.time=0;this.ex=.2;
     this.sun=new THREE.DirectionalLight('#fff',1);this.sun.castShadow=true;const c=this.sun.shadow.camera;c.left=-44;c.right=44;c.top=36;c.bottom=-36;c.near=10;c.far=170;this.sun.shadow.bias=-.0012;this.sun.shadow.normalBias=.02;
     this.hemi=new THREE.HemisphereLight('#fff','#777',.7);this.rim=new THREE.DirectionalLight('#cfe2ff',.3);this.rim.position.set(10,30,-40);scene.add(this.sun,this.sun.target,this.hemi,this.rim)}
   shadows(on,size=1024){this.sun.castShadow=on;if(this.sun.shadow.mapSize.x!==size){this.sun.shadow.mapSize.set(size,size);this.sun.shadow.map?.dispose();this.sun.shadow.map=null}}
   dispose(){if(!this.g)return;this.g.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});this.scene.remove(this.g);this.g=null}
   build(id,fan2='#ffffff'){
-    if(this.key===id+fan2)return;this.dispose();this.key=id+fan2;
+    if(this.key===id+fan2)return;this.dispose();this.key=id+fan2;this.args=[id,fan2];
     const c=club(id),k=SKIES[c.sky],G=this.g=new THREE.Group(),kit=kitOf(id,'home'),R=rng(id);this.sky=k;this.scene.add(G);
     this.sun.color.set(k.sun);this.sun.intensity=k.si;this.hemi.color.set(k.amb);this.hemi.groundColor.set(k.gnd);this.hemi.intensity=k.ai;
     this.uni={t:{value:0},ex:{value:.2}};
