@@ -6,18 +6,24 @@ const top_=(t,extra='')=>`<div class="top"><button class="back" data-a="back" ar
 const heroP=id=>{const s=squad(id);return s[9]};
 const mood=(v,id=S.club)=>{curView=v;world.build(id)};
 const keepScroll=fn=>{const p=ui.querySelector('.panel'),y=p?.scrollTop||0;fn();const q=ui.querySelector('.panel');if(q)q.scrollTop=y};
+const TROPHY='<svg class="tro" viewBox="0 0 80 90"><path d="M20 16H7c0 18 8 26 19 27M60 16h13c0 18-8 26-19 27" fill="none" stroke="#d98a10" stroke-width="5"/><path d="M18 8h44c0 28-5 44-22 48C23 52 18 36 18 8z" fill="#ffc02e"/><path d="M40 8h22c0 28-5 44-22 48z" fill="#f09a14"/><path d="M35 54h10v14H35z" fill="#d98a10"/><path d="M24 68h32v12H24z" fill="#c8102e"/><path d="m40 17 3.6 8 8.6.8-6.500 5.800 2 8.600L40 35.600l-7.700 4.600 2-8.600-6.500-5.800 8.600-.8z" fill="#fff6d8"/></svg>';
+const PITCH='<svg class="pit" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMid meet"><path d="M46 0h80v80H18z" fill="#3f8f3c"/><path d="M74 0h20L80 80H56z" fill="#4b9e47"/><path d="M121 14H88L80 66h41M120 30h-14l-3 20h17" fill="none" stroke="#fff" stroke-width="2.500"/><path d="M52 58Q70 22 108 38" fill="none" stroke="#ffc02e" stroke-width="3" stroke-dasharray="6 5"/><circle cx="51" cy="60" r="6" fill="#fff"/></svg>';
 const LENS=[2,4,6,10];
 
 const screens={
  home(){
   act={train:()=>screens.train(),play:()=>screens.setup(),league:()=>screens.league(),kit:()=>screens.kit(),squad:()=>screens.squad(),clubs:()=>screens.clubs(),set:()=>screens.settings(),how:()=>screens.howto(),full:goFull,wave:()=>{nam=3}};
   const c=club(S.club),p=heroP(S.club);mood('home');view.spin=.22;showHero({p,id:S.club,kit:kitOf(S.club,'home'),size:1024});
-  const r=S.record;ui.innerHTML=`<div class="home"><div class="brand"><h1>भकुण्डो नेपाल</h1><p>Seven provinces, one champion</p></div>
-   <button class="pen" data-a="play">Play match</button><button class="pen" data-a="league">Province League<small>${S.league?S.league.round>=7?'Finished':'Round '+(S.league.round+1)+' of 7':'New'}</small></button>
-   <button class="pen" data-a="train">Training</button><button class="pen" data-a="kit">Kit room</button><button class="pen" data-a="squad">Squad and faces</button></div>
+  const r=S.record,opp=S.opp&&S.opp!==S.club?S.opp:CLUBS.find(q=>q.id!==S.club).id,L=S.league;ui.innerHTML=`<div class="hub"><div class="brand"><h1>भकुण्डो नेपाल</h1></div>
+   <button class="go main" data-a="play"><img class="m1" alt="" src="${crestURL(S.club)}"><i>VS</i><img class="m2" alt="" src="${crestURL(opp)}"><b>Play match</b><span>${c.name} against ${club(opp).name}</span></button>
+   <button class="go" data-a="league">${TROPHY}<b>Province League</b><span>${L?L.round>=7?'Season finished':'Round '+(L.round+1)+' of 7':'Start a season'}</span></button>
+   <button class="go" data-a="squad"><img class="por" alt="" id="hpor"><b>Squad</b><span>Faces and formation</span></button>
+   <button class="go" data-a="kit"><img class="jer" alt="" src="${jerseyThumb({...kitOf(S.club,'home'),sponsor:''},S.club,200).toDataURL()}"><b>Kit room</b><span>Design your jersey</span></button>
+   <button class="go" data-a="train">${PITCH}<b>Training</b><span>Shoot, pass, defend</span></button></div>
    <button class="who" data-a="clubs" aria-label="Your club"><img alt="" src="${crestURL(S.club)}"><div style="text-align:left"><b>${c.name} ${c.np}</b><span>${r.w} won, ${r.d} drawn, ${r.l} lost</span><u>Change</u></div></button>
    <div class="star"><b>${esc(p.name)}</b>Number ${p.num}, rated ${rating(p)}</div>
    <div class="corner"><button class="btn sm" data-a="how">Controls</button><button class="btn sm" data-a="set">Settings</button><button class="btn sm" data-a="full">Full screen</button></div>`;
+  setTimeout(()=>{const im=$('#hpor'),q=squad(S.club)[7];if(im)im.src=portrait(q,S.club,kitOf(S.club,'home'),false)},60);
  },
  clubs(){
   let id=S.club;act={back:()=>screens.home(),pick:v=>{id=v;draw()},use:()=>{if(S.club!==id){S.club=id;save()}screens.home()}};

@@ -44,7 +44,7 @@ function portrait(p,id,kit,keeper,size=200){
 /* ---- the player who stands in the menus ---- */
 let hero=null;const view={x:0,y:1,z:31.6,lx:0,ly:1.2,f:36,spin:.25,tx:0};
 function showHero(o){if(!hero){hero=new Footballer(o);scene.add(hero.group)}else hero.set(o);hero.group.visible=true}
-const VIEWS={home:{off:.17,d:4.3,y:1.0,ly:1.22,f:34,act:'hips'},clubs:{off:.2,d:5.6,y:1.0,ly:.72,f:34,act:'hips'},kit:{off:-.2,d:5.3,y:1.05,ly:1.02,f:32,act:''},face:{off:-.2,d:2.25,y:1.62,ly:1.6,f:22,act:''},far:{off:0,d:9,y:3,ly:5,f:40,act:'hips'}};
+const VIEWS={home:{off:.215,d:4.3,y:1.0,ly:1.22,f:34,act:'hips'},clubs:{off:.2,d:5.6,y:1.0,ly:.72,f:34,act:'hips'},kit:{off:-.2,d:5.3,y:1.05,ly:1.02,f:32,act:''},face:{off:-.2,d:2.25,y:1.62,ly:1.6,f:22,act:''},far:{off:0,d:9,y:3,ly:5,f:40,act:'hips'}};
 let curView='home',nam=0;
 function menuCam(dt){
   const v=VIEWS[curView],k=1-Math.exp(-dt*7),C=game.cam;C.d=lerp(C.d??v.d,v.d,k);C.off=lerp(C.off??v.off,v.off,k);C.hy=lerp(C.hy??v.y,v.y,k);C.hl=lerp(C.hl??v.ly,v.ly,k);C.f=lerp(C.f,v.f,k);

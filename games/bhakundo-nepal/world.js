@@ -132,9 +132,12 @@ class World{
     for(const n of this.nets)if(n.a>.01){n.t+=dt;const w=n.a*Math.exp(-n.t*2.6)*Math.cos(n.t*9),p=n.mesh.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=n.base[i*3+1],z=n.base[i*3+2],k=Math.exp(-((y-n.y)**2+(z-n.z)**2)/1.6);p.setX(i,n.base[i*3]+n.s*w*k*(Math.abs(n.base[i*3])>HX+.4?1:0))}p.needsUpdate=true;if(n.t>2)n.a=0}
   }
 }
+/* the 32 panels of a real football: whichever face plane a direction meets first */
+const PANELS=(()=>{const f=(1+Math.sqrt(5))/2,V=[],n=q=>{const l=Math.hypot(...q);return q.map(x=>x/l)};for(const a of[-1,1])for(const b of[-f,f])V.push([0,a,b],[a,b,0],[b,0,a]);const P=V.map((q,i)=>[...n(q),1/2.32744,i%2]);
+  const E=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<2.1;for(let a=0;a<12;a++)for(let b=a+1;b<12;b++)for(let c=b+1;c<12;c++)if(E(V[a],V[b])&&E(V[b],V[c])&&E(V[a],V[c]))P.push([...n([0,1,2].map(k=>V[a][k]+V[b][k]+V[c][k])),1/2.26728,2]);return P})();
+function panelAt(x,y,z){let m=0,s=0,w=2;for(const p of PANELS){const k=(x*p[0]+y*p[1]+z*p[2])*p[3];if(k>m){s=m;m=k;w=p[4]}else if(k>s)s=k}const e=clamp((m-s)/.009,0,1),c=w===0?[26,30,34]:w===1?[196,20,48]:[250,250,246],q=w===2?.62+.38*e:1;return[c[0]*q,c[1]*q,c[2]*q,e]}
 function makeBall(){
-  const c=mk(512,256),g=c.getContext('2d');g.fillStyle='#fbfbf8';g.fillRect(0,0,512,256);
-  const V=[],f=(1+Math.sqrt(5))/2;for(const a of[-1,1])for(const b of[-f,f]){V.push([0,a,b],[a,b,0],[b,0,a])}const im=g.getImageData(0,0,512,256),v=V.map(q=>{const l=Math.hypot(...q);return q.map(x=>x/l)}),cs=[[211,18,47],[18,58,143],[24,24,30]];
-  for(let y=0;y<256;y++)for(let x=0;x<512;x++){const t=y/256*Math.PI,p=x/512*6.283,d=[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)];let m=0,mi=0;v.forEach((q,i)=>{const k=q[0]*d[0]+q[1]*d[1]+q[2]*d[2];if(k>m){m=k;mi=i}});if(m>.935){const q=cs[mi%3],o=(y*512+x)*4;im.data[o]=q[0];im.data[o+1]=q[1];im.data[o+2]=q[2]}else if(m>.925){const o=(y*512+x)*4;im.data[o]=im.data[o+1]=im.data[o+2]=190}}
-  g.putImageData(im,0,0);const m=new THREE.Mesh(new THREE.SphereGeometry(.15,20,14),new THREE.MeshStandardMaterial({map:tex(c),roughness:.45}));m.castShadow=true;return m;
+  const c=mk(768,384),g=c.getContext('2d'),im=g.getImageData(0,0,768,384);
+  for(let y=0;y<384;y++)for(let x=0;x<768;x++){const t=(y+.5)/384*Math.PI,p=x/768*6.2832,o=(y*768+x)*4,q=panelAt(Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p));im.data[o]=q[0];im.data[o+1]=q[1];im.data[o+2]=q[2];im.data[o+3]=255}
+  g.putImageData(im,0,0);const m=new THREE.Mesh(new THREE.SphereGeometry(.15,28,20),new THREE.MeshStandardMaterial({map:tex(c),roughness:.45}));m.castShadow=true;return m;
 }
