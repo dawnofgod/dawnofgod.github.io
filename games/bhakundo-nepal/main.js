@@ -108,6 +108,8 @@ function onEvent(n,d){
   else if(LINES[n]){if(n==='free'||n==='penalty'){if(n==='penalty')setTimeout(()=>say(...LINES.penalty),900)}else{Snd.whistle(1);say(...LINES[n])}}
   else if(n==='set'){wipe();game.snap=true}
   else if(n==='goal'){Snd.whistle(1);Snd.roar();buzz(120);game.view='goal';game.vt=0;const c=game.kits[d.t],g=$('#goal');g.style.setProperty('--c',c.c1);g.style.setProperty('--t',lum(c.c1)>.55?'#20060b':'#fff');const p=d.p,f=game.men[m.all.indexOf(p)];$('#gface').src=portrait(p.d,m.ids[p.t],f.kit,p.role==='GK',256);g.firstElementChild.innerHTML=`<strong>गोल!</strong><span>${esc(p.d.name)}${d.og?' (own goal)':''}<br>${d.m}' ${esc(club(m.ids[d.t]).name)}</span>`;g.className='on';$('#hud').className='cut';hud(true)}
+  else if(n==='offside'){Snd.whistle(1);say('अफसाइड','Offside: '+d.d.name);game.said=1}
+  else if(n==='added'){say('थप समय',`${d} added minute${d>1?'s':''}`)}
   else if(n==='half'){Snd.whistle(2);game.paused=true;setTimeout(()=>screens.half(),700)}
   else if(n==='full'){Snd.whistle(3);game.paused=true;setTimeout(()=>screens.fulltime(),1100)}
 }
