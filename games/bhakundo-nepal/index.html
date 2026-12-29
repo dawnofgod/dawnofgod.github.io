@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bhakundo Nepal</title>
+<meta name="description" content="Bhakundo Nepal: a free 3D mobile football game with Nepal's seven provinces as clubs, custom jerseys and a province league.">
+<link rel="canonical" href="https://www.arunpoudel10.com.np/games/bhakundo-nepal/">
+<meta property="og:title" content="Bhakundo Nepal">
+<meta property="og:description" content="A free 3D mobile football game with Nepal's seven provinces as clubs.">
+<meta property="og:image" content="https://www.arunpoudel10.com.np/games/bhakundo-nepal/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#5d0616">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bhakundo">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Khand:wght@500;600;700&family=Mukta:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="fade"></div>
+  <div id="hud" hidden>
+    <div id="score"><img id="c0" alt=""><b id="n0"></b><span id="sc">0 - 0</span><b id="n1"></b><img id="c1" alt=""><i id="clk">0'</i></div>
+    <div id="say"><strong></strong><span></span></div>
+    <div id="tag"><span></span><i><em></em></i><u><em></em></u></div>
+    <canvas id="radar" width="300" height="194"></canvas>
+    <div id="pad"><div id="base"><div id="knob"></div></div></div>
+    <button class="ctl" id="bC" aria-label="C button"><b>C</b><span></span></button>
+    <button class="ctl" id="bB" aria-label="B button"><b>B</b><span></span></button>
+    <button class="ctl" id="bA" aria-label="A button"><b>A</b><span></span></button>
+    <button id="pause" aria-label="Pause"><i></i><i></i></button>
+    <div id="hint"></div>
+    <div id="goal"><div><strong>गोल!</strong><span></span></div><img alt="" id="gface"></div>
+    <button id="skip">Skip replay</button>
+  </div>
+  <div id="ui"></div>
+  <div id="boot"><h1>भकुण्डो नेपाल</h1><p>Bhakundo Nepal</p><div class="bar"><i id="bootbar"></i></div><p id="bootmsg">Opening the stadium gates</p></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data.js?v=1"></script>
+<script src="kit.js?v=1"></script>
+<script src="body.js?v=1"></script>
+<script src="world.js?v=1"></script>
+<script src="match.js?v=1"></script>
+<script src="sound.js?v=1"></script>
+<script src="main.js?v=1"></script>
+<script src="screens.js?v=1"></script>
+</body>
+</html>
