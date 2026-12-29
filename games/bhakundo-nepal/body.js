@@ -185,9 +185,13 @@ class Footballer{
     if(this.mesh)this.mesh.geometry=g;else{
       this.bones=JOINT.map(()=>new THREE.Bone());this.bones.forEach((b,i)=>{const q=JOINT[i],a=PARENT[i]<0?[0,0,0]:JOINT[PARENT[i]];b.position.set(q[0]-a[0],q[1]-a[1],q[2]-a[2]);if(PARENT[i]>=0)this.bones[PARENT[i]].add(b)});
       this.mesh=new THREE.SkinnedMesh(g,this.mat);this.mesh.add(this.bones[0]);this.mesh.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton(this.bones));this.mesh.castShadow=true;this.group.add(this.mesh)}
-    const h=1.2;this.bones[2].scale.set(h*(1+p.f.w*.06),h*(1+p.f.jaw*.035),h*(1+p.f.nose*.03));this.scale=1+p.f.tall*.045;this.group.scale.setScalar(this.scale);
+    const h=1.2;this.bones[2].scale.set(h*(1+p.f.w*.06),h*(1+p.f.jaw*.035),h*(1+p.f.nose*.03));this.scale=1+p.f.tall*.045;this.group.scale.setScalar(this.scale);this.armband(!!o.captain,o.kit?.c1);
   }
-  dispose(){this.mat.map?.dispose();this.mat.dispose();this.group.parent?.remove(this.group)}
+  /* the captain's band, round the left sleeve */
+  armband(on,shirt){if(!on){if(this.band)this.band.visible=false;return}const near=dist(shirt||'#c8102e','#ffd21f')<160,c=mk(128,32),g=c.getContext('2d');g.fillStyle=near?'#1b57b8':'#ffd21f';g.fillRect(0,0,128,32);g.fillStyle=near?'#fff':'#15181c';g.fillRect(0,0,128,3);g.fillRect(0,29,128,3);g.font='800 24px sans-serif';g.textAlign='center';g.textBaseline='middle';for(const x of[32,96])g.fillText('C',x,17);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+    if(!this.band){this.band=new THREE.Mesh(new THREE.CylinderGeometry(.0735,.0735,.062,20,1,true),new THREE.MeshStandardMaterial({roughness:.75,side:THREE.DoubleSide}));this.band.position.set(.012,-.115,0);this.band.rotation.z=.1;this.bones[3].add(this.band)}
+    this.band.visible=true;this.band.material.map?.dispose();this.band.material.map=t;this.band.material.needsUpdate=true}
+  dispose(){if(this.band){this.band.geometry.dispose();this.band.material.map?.dispose();this.band.material.dispose()}this.mat.map?.dispose();this.mat.dispose();this.group.parent?.remove(this.group)}
   /* q: {x,y,z,dir,ph,sp,act,t,side} */
   pose(q){
     const act=q.act||'',now=FX.t.value;if(this.la!==undefined&&this.la!==act){this.from=this.bones.map(b=>[b.rotation.x,b.rotation.y,b.rotation.z]);this.fy=this.bones[0].position.y;this.f0=now;this.ft=['pass','shot','lob','punt','hurl','poke'].includes(act)?.06:act?.12:.2}this.la=act;

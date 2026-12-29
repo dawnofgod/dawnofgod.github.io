@@ -148,6 +148,8 @@ function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 const kitOf=(id,which)=>which==='gk'?(S.kits[id]?.gk||KEEPER_KIT):(S.kits[id]?.[which]||club(id)[which]);
 const _sq={};
 const squad=id=>S.squads[id]||(_sq[id]??=baseSquad(id));
+/* one captain for each club: the player's choice, otherwise the striker */
+const capOf=id=>S.caps?.[id]??9;
 const formOf=id=>S.forms[id]||club(id).form;
 const rating=p=>Math.round(p.gk>40?p.gk:Math.max((p.sho*2+p.pac+p.pas)/4,(p.def*2+p.pac+p.pas)/4,(p.pas*2+p.sho+p.def)/4));
 const teamRating=id=>Math.round(squad(id).reduce((a,p)=>a+rating(p),0)/11);

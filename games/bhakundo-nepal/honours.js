@@ -29,8 +29,8 @@ const Lift={
   async start(id,done){
     const c=CUPS[id],w=Cup.won(id),me=w?.club||S.club,kit=kitOf(me,'home');game.mode='load';act={};ui.innerHTML=`<div class="full one" style="--c:${kit.c1};--t:${lum(kit.c1)>.55?'#20060b':'#fff'}"><div class="side"><img alt="" src="${trophyPic(id,300)}"><h2>${c.n}</h2></div></div>`;await tick();
     if(hero)hero.group.visible=false;clearMen();const at=id==='league'?me:c.pr;world.build(at,kit.c1);await tick();checkGL();
-    const L=this.on={id,done,t:0,shot:0,g:new THREE.Group(),at,me,w};const s=squad(me),order=[9,7,5,10,1,8,4,6,2,3,0],size=tier>0?768:512;
-    for(let k=0;k<11;k++){const i=order[k],gk=i===0,f=new Footballer({p:s[i],kit:gk?(S.kits[me]?.gk||KEEPER_KIT):kit,id:me,keeper:gk,size});scene.add(f.group);game.men.push(f);if(k%3===2)await tick()}
+    const L=this.on={id,done,t:0,shot:0,g:new THREE.Group(),at,me,w};const s=squad(me),cp=capOf(me),order=[cp,...[9,7,5,10,1,8,4,6,2,3,0].filter(i=>i!==cp)],size=tier>0?768:512;
+    for(let k=0;k<11;k++){const i=order[k],gk=i===0,f=new Footballer({p:s[i],kit:gk?(S.kits[me]?.gk||KEEPER_KIT):kit,id:me,keeper:gk,size,captain:!k});scene.add(f.group);game.men.push(f);if(k%3===2)await tick()}
     const mat=(q,o={})=>new THREE.MeshStandardMaterial({color:new THREE.Color(q).convertSRGBToLinear(),roughness:.6,...o}),add=(g,m,x,y,z)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);q.receiveShadow=true;q.castShadow=true;L.g.add(q);return q};
     add(new THREE.BoxGeometry(10.4,.3,5),mat('#10352c'),0,.15,9.6);add(new THREE.BoxGeometry(7.6,.3,2.2),mat('#f4efe2'),0,.45,8.6);
     // the board behind the team
