@@ -190,12 +190,14 @@ class Footballer{
   dispose(){this.mat.map?.dispose();this.mat.dispose();this.group.parent?.remove(this.group)}
   /* q: {x,y,z,dir,ph,sp,act,t,side} */
   pose(q){
-    const b=this.bones,A=clamp(q.sp/7.2,0,1.12),ph=q.ph,s=Math.sin(ph),c=Math.cos(ph),e=(i,x,y=0,z=0)=>b[i].rotation.set(x,y,z),t=q.t||0,side=q.side||1;
+    const b=this.bones,A=clamp(q.sp/7.2,0,1.12),ph=q.ph,s=Math.cos(ph-.3),e=(i,x,y=0,z=0)=>b[i].rotation.set(x,y,z),t=q.t||0,side=q.side||1;
     this.fl.value=.002+.0125*A;this.group.position.set(q.x,q.y||0,q.z);this.group.rotation.y=q.dir;
-    const idle=1-Math.min(1,A*4),br=Math.sin(ph*.5)*idle;
-    b[0].position.set(0,.95-.045*A+.035*A*Math.cos(ph*2)-.012*idle,0);e(0,.1*A,s*.14*A,0);e(1,.05+.14*A+br*.015,-s*.32*A,0);e(2,-.12*A,s*.16*A,0);
-    e(7,-(s*1.0+.12)*A-.05*idle,0,.05*idle);e(10,(s*1.0-.12)*A-.05*idle,0,-.05*idle);
-    e(8,A*(.28+1.45*Math.max(0,Math.cos(ph-.35)))+.1*idle);e(11,A*(.28+1.45*Math.max(0,-Math.cos(ph-.35)))+.1*idle);e(9,.25*A*s-.05*idle);e(12,-.25*A*s-.05*idle);
+    const idle=1-Math.min(1,A*4),br=Math.sin((q.bt??ph)*.5)*idle;
+    /* a planted foot travels back exactly as fast as the body travels forward, so it stays put on the grass; then the leg swings through */
+    const go=Math.min(1,q.sp/.9),X=Math.min(.6,.25+.045*q.sp),du=2*X/strideLen(q.sp),leg=o=>{let u=ph/(Math.PI*2)+o;u-=Math.floor(u);const w=(u-du)/(1-du),x=(u<du?1-2*u/du:-Math.cos(Math.PI*w))*X*go,k=.26*A+(u<du?0:1.5*A*Math.sin(Math.PI*Math.pow(w,.8)));return[Math.asin(clamp(x/FEEL.LEG,-.95,.95)),k]},[hl,kl]=leg(0),[hr,kr]=leg(.5);
+    b[0].position.set(0,.95-.045*A-.035*A*Math.cos(ph*2-du*Math.PI*2)-.012*idle,0);e(0,.1*A,s*.14*A,0);e(1,.05+.14*A+br*.015,-s*.32*A,0);e(2,-.12*A,s*.16*A,0);
+    e(7,-hl-.12*A-.05*idle,0,.05*idle);e(10,-hr-.12*A-.05*idle,0,-.05*idle);
+    e(8,kl+.1*idle);e(11,kr+.1*idle);e(9,.25*A*s-.05*idle);e(12,-.25*A*s-.05*idle);
     e(3,s*.95*A+br*.03,0,.13+.1*A);e(5,-s*.95*A-br*.03,0,-.13-.1*A);e(4,-1.45*A-.16*idle);e(6,-1.45*A-.16*idle);
     if(q.act)switch(q.act){
      case'kick':{const k=t<.3?t/.3:1,w=t<.3?0:sm(.3,.62,t),d=1-sm(.7,1,t);const th=side>0?7:10,sh=th+1,ot=side>0?10:7;b[th].rotation.x=lerp(b[th].rotation.x,k*.95-w*2.15,d);b[sh].rotation.x=lerp(b[sh].rotation.x,1.35*k*(1-w)+.08,d);b[th+2].rotation.x=.6*d;b[ot].rotation.x=lerp(b[ot].rotation.x,-.12,d);b[ot+1].rotation.x=lerp(b[ot+1].rotation.x,.28,d);
@@ -209,8 +211,8 @@ class Footballer{
      case'ready':b[0].position.y-=.12;b[1].rotation.x=.35;e(7,-.55,0,.16);e(10,-.55,0,-.16);b[8].rotation.x=.85;b[11].rotation.x=.85;b[9].rotation.x=-.35;b[12].rotation.x=-.35;e(3,-.5,0,.55);e(5,-.5,0,-.55);e(4,-.7);e(6,-.7);b[2].rotation.x=-.2;break;
      case'fly':e(3,s*.12,0,1.5);e(5,-s*.12,0,-1.5);e(4,-.05);e(6,-.05);b[2].rotation.x=-.25;break;
      case'joy':{const j=Math.abs(Math.sin(t*6));b[0].position.y+=.22*j;e(3,-2.7,0,.35);e(5,-2.7,0,-.35);e(4,-.5-.4*j);e(6,-.5-.4*j);b[2].rotation.x=-.25;break}
-     case'namaste':e(3,-.5,-.12,.06);e(5,-.5,.12,-.06);e(4,-1.85,0,-.47);e(6,-1.85,0,.47);b[2].rotation.x=.2*(.5+.5*Math.sin(ph*.6));b[1].rotation.x=.08+.1*(.5+.5*Math.sin(ph*.6));break;
-     case'hips':e(3,.32,0,.78);e(5,.32,0,-.78);e(4,-.35,0,-1.55);e(6,-.35,0,1.55);e(7,-.02,0,.1);e(10,-.02,0,-.1);e(2,-.03+br*.02,Math.sin(ph*.23)*.22);break;
+     case'namaste':e(3,-.5,-.12,.06);e(5,-.5,.12,-.06);e(4,-1.85,0,-.47);e(6,-1.85,0,.47);b[2].rotation.x=.2*(.5+.5*Math.sin((q.bt??ph)*.6));b[1].rotation.x=.08+.1*(.5+.5*Math.sin((q.bt??ph)*.6));break;
+     case'hips':e(3,.32,0,.78);e(5,.32,0,-.78);e(4,-.35,0,-1.55);e(6,-.35,0,1.55);e(7,-.02,0,.1);e(10,-.02,0,-.1);e(2,-.03+br*.02,Math.sin((q.bt??ph)*.23)*.22);break;
      case'sad':e(1,.35);b[2].rotation.x=.45;e(3,-.35,0,.1);e(5,-.35,0,-.1);break;
     }
   }
