@@ -196,7 +196,7 @@ class Footballer{
     const idle=1-Math.min(1,A*4),br=Math.sin((q.bt??ph)*.5)*idle;
     /* a planted foot travels back exactly as fast as the body travels forward, so it stays put on the grass; then the leg swings through */
     const go=Math.min(1,q.sp/.9),X=Math.min(.6,.25+.045*q.sp),du=2*X/strideLen(q.sp),leg=o=>{let u=ph/(Math.PI*2)+o;u-=Math.floor(u);const w=(u-du)/(1-du),x=(u<du?1-2*u/du:-Math.cos(Math.PI*w))*X*go,k=.26*A+(u<du?0:1.5*A*Math.sin(Math.PI*Math.pow(w,.8)));return[Math.asin(clamp(x/FEEL.LEG,-.95,.95)),k]},[hl,kl]=leg(0),[hr,kr]=leg(.5);
-    b[0].position.set(0,.95-.045*A-.035*A*Math.cos(ph*2-du*Math.PI*2)-.012*idle,0);e(0,.1*A,s*.14*A,0);e(1,.05+.14*A+br*.015,-s*.32*A,0);e(2,-.12*A,s*.16*A,0);
+    b[0].position.set(0,.95-.045*A-.035*A*Math.cos(ph*2-du*Math.PI*2)-.012*idle,0);e(0,.1*A,s*.14*A,0);if(q.lean)b[0].rotation.z-=q.lean;e(1,.05+.14*A+br*.015,-s*.32*A,q.lean*.25||0);e(2,-.12*A,s*.16*A,0);
     e(7,-hl-.12*A-.05*idle,0,.05*idle);e(10,-hr-.12*A-.05*idle,0,-.05*idle);
     e(8,kl+.1*idle);e(11,kr+.1*idle);e(9,.25*A*s-.05*idle);e(12,-.25*A*s-.05*idle);
     e(3,s*.95*A+br*.03,0,.13+.1*A);e(5,-s*.95*A-br*.03,0,-.13-.1*A);e(4,-1.45*A-.16*idle);e(6,-1.45*A-.16*idle);
