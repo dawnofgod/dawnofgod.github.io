@@ -83,17 +83,17 @@ const FX={
 
   /* ---- final picture: camera motion blur and colour grade in one pass ---- */
   on:false,
-  size(r3,w,h){if(!this.on)return;const pr=r3.getPixelRatio(),W=Math.round(w*pr),H=Math.round(h*pr);if(this.rt&&this.rt.width===W&&this.rt.height===H)return;this.rt?.dispose();const o={encoding:THREE.sRGBEncoding,stencilBuffer:true,generateMipmaps:false,minFilter:THREE.LinearFilter};this.rt=r3.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(W,H,o):new THREE.WebGLRenderTarget(W,H,o);this.rt.texture.encoding=THREE.sRGBEncoding;if(this.rt.samples)this.rt.samples=Math.min(4,r3.capabilities.maxSamples||4)},
+  size(r3,w,h){if(!this.on)return;const pr=r3.getPixelRatio(),W=Math.round(w*pr),H=Math.round(h*pr);if(this.rt&&this.rt.width===W&&this.rt.height===H)return;this.rt?.dispose();const o={encoding:THREE.sRGBEncoding,stencilBuffer:true,generateMipmaps:false,minFilter:THREE.LinearFilter};this.rt=r3.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(W,H,o):new THREE.WebGLRenderTarget(W,H,o);this.rt.texture.encoding=THREE.sRGBEncoding;if(this.rt.samples)this.rt.samples=Math.min(pr>=1.5?2:4,r3.capabilities.maxSamples||4)},
   GR:{day:{lift:[-.004,.0,.012],gain:[1.03,1.01,.97],sat:1.1,con:1.1},dawn:{lift:[.012,.0,.02],gain:[1.05,1,.97],sat:1.08,con:1.09},gold:{lift:[.01,.0,.018],gain:[1.06,1.0,.92],sat:1.1,con:1.1},night:{lift:[-.004,.004,.022],gain:[1.0,1.02,1.05],sat:1.06,con:1.13}},
   post(r3,scene,cam,sky,dt,cut){
     if(!this.on||!this.rt){r3.render(scene,cam);return}
     if(!this.pq){this.pq=this.quad(`precision highp float;varying vec2 vUv;uniform sampler2D tx;uniform mat4 uInv,uPrev;uniform vec3 uEye,uLift,uGain;uniform float uAmt,uSat,uCon,uT;
       vec2 vel(vec2 uv){vec4 a=uInv*vec4(uv*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w-uEye);float t=d.y<-.02?min(uEye.y/-d.y,260.):260.;vec4 p=uPrev*vec4(uEye+d*t,1.);return uv-(p.xy/p.w*.5+.5);}
-      void main(){vec2 v=vel(vUv)*uAmt;float l=length(v);v*=min(1.,.022/max(l,1e-5));vec3 c;if(l<.0007)c=texture2D(tx,vUv).rgb;else{c=vec3(0);for(int i=0;i<8;i++)c+=texture2D(tx,vUv+v*(float(i)/7.-.5)).rgb;c/=8.;}
+      void main(){vec2 v=vel(vUv)*uAmt;float l=length(v);v*=min(1.,.022/max(l,1e-5));vec3 c;if(l<.0007)c=texture2D(tx,vUv).rgb;else{c=vec3(0);for(int i=0;i<6;i++)c+=texture2D(tx,vUv+v*(float(i)/5.-.5)).rgb;c/=6.;}
        c=c*uGain+uLift*(1.-c);float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,uSat);c=clamp(c,0.,1.2);c=mix(c,c*c*(3.-2.*min(c,1.)),(uCon-1.)*3.2);
        vec2 q=vUv-.5;c*=1.-dot(q,q)*.38;c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;gl_FragColor=vec4(c,1.);}`,
       {tx:{value:null},uInv:{value:new THREE.Matrix4()},uPrev:{value:new THREE.Matrix4()},uEye:{value:new THREE.Vector3()},uLift:{value:new THREE.Vector3()},uGain:{value:new THREE.Vector3()},uAmt:{value:0},uSat:{value:1},uCon:{value:1},uT:{value:0}});this.oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);this.vp=new THREE.Matrix4()}
     const u=this.pq.m.material.uniforms,G=this.GR[sky]||this.GR.day;r3.setRenderTarget(this.rt);r3.clear();r3.render(scene,cam);r3.setRenderTarget(null);
-    const vp=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);u.tx.value=this.rt.texture;u.uInv.value.copy(vp).invert();u.uPrev.value.copy(this.vp);u.uEye.value.setFromMatrixPosition(cam.matrixWorld);const jump=this.eye?this.eye.distanceTo(u.uEye.value):99;(this.eye??=new THREE.Vector3()).copy(u.uEye.value);
-    u.uAmt.value=cut||jump>2.5?0:clamp(.5*(1/60)/Math.max(dt,.008),.1,.7);u.uLift.value.set(...G.lift);u.uGain.value.set(...G.gain);u.uSat.value=G.sat;u.uCon.value=G.con;u.uT.value=(u.uT.value+1)%97;r3.render(this.pq.s,this.oc);this.vp.copy(vp)},
+    const vp=(this.vq??=new THREE.Matrix4()).multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);u.tx.value=this.rt.texture;u.uInv.value.copy(vp).invert();u.uPrev.value.copy(this.vp);u.uEye.value.setFromMatrixPosition(cam.matrixWorld);const jump=this.eye?this.eye.distanceTo(u.uEye.value):99;(this.eye??=new THREE.Vector3()).copy(u.uEye.value);
+    u.uAmt.value=cut||this.calm||jump>2.5?0:clamp(.5*(1/60)/Math.max(dt,.008),.1,.7);u.uLift.value.set(...G.lift);u.uGain.value.set(...G.gain);u.uSat.value=G.sat;u.uCon.value=G.con;u.uT.value=(u.uT.value+1)%97;r3.render(this.pq.s,this.oc);this.vp.copy(vp)},
 };

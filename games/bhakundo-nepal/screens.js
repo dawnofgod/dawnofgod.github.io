@@ -86,7 +86,7 @@ const screens={
    ${last.length?`<h3>Last round</h3>${last.map(r=>`<div class="fix"><span>${club(r.h).name}</span><b>${r.s[0]} - ${r.s[1]}</b><span>${club(r.a).name}</span></div>`).join('')}`:''}${done?'':optRows()}</div></div>`;
  },
  settings(){
-  act={back:()=>screens.home(),snd:()=>{S.sound=!S.sound;Snd.apply();Snd.play(S.music);save();screens.settings()},mus:()=>{S.music=!S.music;Snd.play(S.music);save();screens.settings()},q:v=>{S.quality=v;save();setTier(v==='low'?0:2);screens.settings()},lv:v=>{S.level=+v;save();screens.settings()},len:v=>{S.len=+v;save();screens.settings()}};mood('far');if(hero)hero.group.visible=false;act.back=()=>{hero.group.visible=true;screens.home()};
+  act={back:()=>screens.home(),snd:()=>{S.sound=!S.sound;Snd.apply();Snd.play(S.music);save();screens.settings()},mus:()=>{S.music=!S.music;Snd.play(S.music);save();screens.settings()},q:v=>{S.quality=v;delete S.res;delete S.tier;save();res=1;setTier(v==='low'?0:2);screens.settings()},lv:v=>{S.level=+v;save();screens.settings()},len:v=>{S.len=+v;save();screens.settings()}};mood('far');if(hero)hero.group.visible=false;act.back=()=>{hero.group.visible=true;screens.home()};
   const o=(a,on,t)=>`<button class="${on?'on':''}" data-a="${a}">${t}</button>`;
   ui.innerHTML=top_('Settings')+`<div class="panel sheet two"><div><h3>Sound effects and crowd</h3><div class="pick">${o('snd',S.sound,S.sound?'On':'Off')}</div><h3>Menu music</h3><div class="pick">${o('mus',S.music,S.music?'On':'Off')}</div><h3>Graphics</h3><div class="pick">${[['auto','Automatic'],['high','Best looking'],['low','Smoothest']].map(([a,b])=>o('q:'+a,S.quality===a,b)).join('')}</div></div><div>${optRows()}<p class="note">All players and sponsors are fictional. Anthem recorded by the U.S. Navy Band (public domain). Progress is saved on this device only.</p></div></div>`;
  },
@@ -112,7 +112,7 @@ function goFull(){const d=document.documentElement;(d.requestFullscreen?d.reques
 
 /* ---- boot ---- */
 (async()=>{
-  layout();addEventListener('resize',layout);const bar=v=>$('#bootbar').style.width=v+'%';
+  layout();addEventListener('resize',()=>{layout();setRes(res)});const bar=v=>$('#bootbar').style.width=v+'%';
   if(!window.THREE){$('#bootmsg').textContent='The 3D engine did not load. Check your connection and reload.';return}
   await Promise.race([Promise.all([document.fonts.load('700 20px Khand','अAक'),document.fonts.load('400 16px Mukta','अA')]),new Promise(r=>setTimeout(r,3500))]).catch(()=>{});bar(30);await tick();
   const dc=mk(144,36);dhaka(dc.getContext('2d'),0,0,144,36,['#fff6ea','#c8102e','#0f3a99','#f2a20b','#0c7a43'],4);document.documentElement.style.setProperty('--dhaka',`url(${dc.toDataURL()})`);

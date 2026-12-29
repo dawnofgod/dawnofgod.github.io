@@ -8,20 +8,23 @@ const SKIES={
 };
 /* Turf: soft mowing bands, uneven growth, and worn ground at the goalmouths, centre spot and touchline */
 function turfNormal(cv){const n=cv.width,a=cv.getContext('2d').getImageData(0,0,n,n).data,c=mk(n,n),g=c.getContext('2d'),im=g.createImageData(n,n),h=(x,y)=>a[(((y+n)%n)*n+(x+n)%n)*4+1]/255;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=h(x-1,y)-h(x+1,y),dy=h(x,y+1)-h(x,y-1),l=1/Math.hypot(dx,dy,.7),o=(y*n+x)*4;im.data[o]=(dx*l*.5+.5)*255;im.data[o+1]=(dy*l*.5+.5)*255;im.data[o+2]=(.7*l*.5+.5)*255;im.data[o+3]=255}g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
-function grassShader(s){s.uniforms.uT=FX.t;
-  s.vertexShader='varying vec2 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vW=position.xz;');
-  s.fragmentShader=`varying vec2 vW;uniform float uT;
+/* The whole pitch surface (mowing bands, colour drift, worn patches) is worked out once into a picture, then only looked up while playing */
+const TURF={w:HX*2+16,h:HZ*2+12,rt:null};
+function bakeTurf(){
+  if(TURF.rt||!ENV.r3)return TURF.rt;const r3=ENV.r3,big=r3.capabilities.maxTextureSize>=4096,rt=new THREE.WebGLRenderTarget(2048,big?1344:1024,{depthBuffer:false,stencilBuffer:false,minFilter:r3.capabilities.isWebGL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter,generateMipmaps:r3.capabilities.isWebGL2});rt.texture.anisotropy=ENV.aniso||4;
+  const q=FX.quad(`precision highp float;varying vec2 vUv;
   float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-  `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-   float wob=(vn(vW*.6)-.5)*.35;float band=smoothstep(-.12,.12,sin((vW.x+wob)*3.14159/5.));
-   float n=vn(vW*.11)*.55+vn(vW*.45)*.3+vn(vW*2.1)*.15;
-   diffuseColor.rgb*=mix(.8,1.12,band)*(.8+.42*n);
-   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.02,.7),smoothstep(.52,.75,vn(vW*.2+7.))*.45);
-   diffuseColor.rgb*=1.+.09*(vn(vW*.32+vec2(uT*.9,uT*.35))-.5);  // wind passing over the blades
-   vec2 g=vec2(abs(vW.x)-47.5,vW.y);float wear=exp(-(g.x*g.x/7.+g.y*g.y/13.))+.8*exp(-(pow(abs(vW.x)-39.,2.)/1.2+vW.y*vW.y/1.2))+.55*exp(-dot(vW,vW)/5.)+.35*exp(-pow(abs(vW.y)-33.2,2.)/.8)*step(abs(vW.x),44.);
+  void main(){vec2 vW=(vUv-.5)*vec2(${TURF.w.toFixed(1)},${TURF.h.toFixed(1)});
+   float wob=(vn(vW*.6)-.5)*.35;float band=smoothstep(-.12,.12,sin((vW.x+wob)*3.14159/5.));float n=vn(vW*.11)*.55+vn(vW*.45)*.3+vn(vW*2.1)*.15;
+   vec2 g=vec2(abs(vW.x)-47.5,vW.y);float wear=exp(-(g.x*g.x/7.+g.y*g.y/13.))+.8*exp(-(pow(abs(vW.x)-39.,2.)/1.2+vW.y*vW.y/1.2))+.55*exp(-dot(vW,vW)/5.)+.35*exp(-pow(abs(abs(vW.y)-33.2),2.)/.8)*step(abs(vW.x),44.);
    wear*=smoothstep(.25,.75,vn(vW*1.3)*.6+vn(vW*4.5)*.4+wear*.25);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.215,.115)*(.75+.5*vn(vW*7.)),clamp(wear,0.,.72));`)}
+   gl_FragColor=vec4(mix(.8,1.12,band)*(.8+.42*n)*.7,smoothstep(.52,.75,vn(vW*.2+7.))*.45,clamp(wear,0.,.72),.75+.25*vn(vW*7.));}`,{});
+  q.m.material.blending=THREE.NoBlending;const old=r3.getRenderTarget();r3.setRenderTarget(rt);r3.render(q.s,new THREE.OrthographicCamera(-1,1,1,-1,0,1));r3.setRenderTarget(old);q.m.material.dispose();return TURF.rt=rt}
+function grassShader(s){s.uniforms.uTurf={value:TURF.rt.texture};
+  s.vertexShader='varying vec2 vW;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n vW=position.xz/vec2(${TURF.w.toFixed(1)},${TURF.h.toFixed(1)})+.5;`);
+  s.fragmentShader='varying vec2 vW;uniform sampler2D uTurf;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec4 tf=texture2D(uTurf,vW);diffuseColor.rgb*=tf.r*1.42857;diffuseColor.rgb*=mix(vec3(1.),vec3(1.22,1.02,.7),tf.g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.215,.115)*(tf.a*2.-.75),tf.b);`)}
 function bake(list){const P=[],N=[],C=[];const col=new THREE.Color();for(const[g0,o,c]of list){const g=g0.index?g0.toNonIndexed():g0.clone(),m=new THREE.Matrix4();const s=o.s||[1,1,1],r=o.r||[0,0,0];m.compose(new THREE.Vector3(...o.p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),new THREE.Vector3(...s));g.applyMatrix4(m);P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);col.set(c).convertSRGBToLinear();for(let i=0;i<g.attributes.position.count;i++)C.push(col.r,col.g,col.b)}
   const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));b.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return b}
 const tex=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ENV.aniso||4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
@@ -71,7 +74,7 @@ class World{
     {const cv=mk(256,256),g=cv.getContext('2d');g.fillStyle='#b9bdb0';g.fillRect(0,0,256,256);for(let i=0;i<9000;i++){const v=120+R()*135|0;g.strokeStyle=`rgba(${v+(R()*24|0)},${v},${v*.72|0},.5)`;g.lineWidth=.8+R()*.8;const x=R()*256,y=R()*256,t=(R()-.5)*5,h=3+R()*6;for(const ox of[0,x>240?-256:0]){g.beginPath();g.moveTo(x+ox,y);g.lineTo(x+ox+t,y-h);g.stroke()}}
       const P=[],U=[],C=[],a=new THREE.Color(),n=20,w=(HX*2+16)/n;for(let i=0;i<n;i++){const x0=-HX-8+i*w,x1=x0+w,z0=-HZ-6,z1=HZ+6;a.set('#5b9a41').multiplyScalar(k.grass).convertSRGBToLinear();[[x0,z1],[x1,z1],[x1,z0],[x0,z1],[x1,z0],[x0,z0]].forEach(([x,z])=>{P.push(x,0,z);U.push(x/5,z/5);C.push(a.r,a.g,a.b)})}
       const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setAttribute('color',new THREE.Float32BufferAttribute(C,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));
-      add(q,new THREE.MeshStandardMaterial({map:tex(cv,1),normalMap:turfNormal(cv),normalScale:new THREE.Vector2(.55,.55),roughness:.92,metalness:0,envMapIntensity:.35,vertexColors:true,onBeforeCompile:grassShader}),{receiveShadow:true});
+      if(ENV.r3)bakeTurf();add(q,new THREE.MeshLambertMaterial({map:tex(cv,1),vertexColors:true,onBeforeCompile:grassShader}),{receiveShadow:true});
       add(new THREE.PlaneGeometry(900,900).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:c.sky==='night'?'#1b2c1c':'#5f7d43'})).position.y=-.12;
       const track=new THREE.PlaneGeometry(HX*2+34,HZ*2+26).rotateX(-Math.PI/2);add(track,new THREE.MeshLambertMaterial({color:'#8d4630'}),{receiveShadow:true}).position.y=-.05}
     {const Lp=[];const seg=(x0,z0,x1,z1,t=.06)=>{const dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz)||1,nx=-dz/l*t,nz=dx/l*t;Lp.push(x0+nx,.015,z0+nz,x1+nx,.015,z1+nz,x1-nx,.015,z1-nz,x0+nx,.015,z0+nz,x1-nx,.015,z1-nz,x0-nx,.015,z0-nz)};
@@ -128,7 +131,9 @@ class World{
   }
   update(dt,fx,fz){
     if(!this.g)return;this.time+=dt;this.uni.t.value=this.time;this.uni.ex.value+=(this.ex-this.uni.ex.value)*Math.min(1,dt*2);
-    const d=this.sky.dir,l=95/Math.hypot(...d),q=68/1024;fx=Math.round(fx/q)*q;fz=Math.round(fz/q)*q;this.sun.target.position.set(fx,0,fz);this.sun.position.set(fx+d[0]*l,d[1]*l,fz+d[2]*l);
+    const d=this.sky.dir,l=95/Math.hypot(...d);if(this.sd!==d){this.sd=d;const D=new THREE.Vector3(...d).normalize();this.sr=new THREE.Vector3(0,1,0).cross(D).normalize();this.su=D.clone().cross(this.sr)}
+    // move the shadow box in whole shadow pixels, along its own axes, so shadow edges do not crawl
+    const n=this.sun.shadow.mapSize.x,A=this.sr,B=this.su,a=fx*A.x+fz*A.z,b=fx*B.x+fz*B.z,da=Math.round(a/(68/n))*(68/n)-a,db=Math.round(b/(60/n))*(60/n)-b,x=fx+A.x*da+B.x*db,y=A.y*da+B.y*db,z=fz+A.z*da+B.z*db;this.sun.target.position.set(x,y,z);this.sun.position.set(x+d[0]*l,y+d[1]*l,z+d[2]*l);
     for(const n of this.nets)if(n.a>.01){n.t+=dt;const w=n.a*Math.exp(-n.t*2.6)*Math.cos(n.t*9),p=n.mesh.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=n.base[i*3+1],z=n.base[i*3+2],k=Math.exp(-((y-n.y)**2+(z-n.z)**2)/1.6);p.setX(i,n.base[i*3]+n.s*w*k*(Math.abs(n.base[i*3])>HX+.4?1:0))}p.needsUpdate=true;if(n.t>2)n.a=0}
   }
 }

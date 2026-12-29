@@ -190,6 +190,7 @@ class Footballer{
   dispose(){this.mat.map?.dispose();this.mat.dispose();this.group.parent?.remove(this.group)}
   /* q: {x,y,z,dir,ph,sp,act,t,side} */
   pose(q){
+    const act=q.act||'',now=FX.t.value;if(this.la!==undefined&&this.la!==act){this.from=this.bones.map(b=>[b.rotation.x,b.rotation.y,b.rotation.z]);this.fy=this.bones[0].position.y;this.f0=now}this.la=act;
     const b=this.bones,A=clamp(q.sp/7.2,0,1.12),ph=q.ph,s=Math.cos(ph-.3),e=(i,x,y=0,z=0)=>b[i].rotation.set(x,y,z),t=q.t||0,side=q.side||1;
     this.fl.value=.002+.0125*A;this.group.position.set(q.x,q.y||0,q.z);this.group.rotation.y=q.dir;
     const idle=1-Math.min(1,A*4),br=Math.sin((q.bt??ph)*.5)*idle;
@@ -215,5 +216,6 @@ class Footballer{
      case'hips':e(3,.32,0,.78);e(5,.32,0,-.78);e(4,-.35,0,-1.55);e(6,-.35,0,1.55);e(7,-.02,0,.1);e(10,-.02,0,-.1);e(2,-.03+br*.02,Math.sin((q.bt??ph)*.23)*.22);break;
      case'sad':e(1,.35);b[2].rotation.x=.45;e(3,-.35,0,.1);e(5,-.35,0,-.1);break;
     }
+    if(this.from){const w=(now-this.f0)/.14;if(w>=1||w<0)this.from=null;else{const k=w*w*(3-2*w);b.forEach((o,i)=>{const f=this.from[i],r=o.rotation;r.set(lerp(f[0],r.x,k),lerp(f[1],r.y,k),lerp(f[2],r.z,k))});b[0].position.y=lerp(this.fy,b[0].position.y,k)}} // ease between running and any action
   }
 }

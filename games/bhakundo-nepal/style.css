@@ -142,7 +142,7 @@ tr.me td{background:#ffb81c2b;color:var(--acc)}
 #say{background:var(--glass);color:#fff}#hint{background:var(--glass);color:#fff;border-radius:2em}#pause{background:var(--glass)}#tag{color:#fff}#tag u em{background:#ffb81c}
 .ctl{background:#0f1720a8;color:#fff;border:.13em solid #ffffffd9}#bA{background:#ffb81ce0;color:var(--on)}#bA.dn,#bB.dn,#bC.dn{background:#fff;color:var(--on)}
 #base{background:#0f172055;border-color:#ffffffa6}#base.run #knob{background:#ffb81c;border:0}#radar{border-radius:.5em}
-#hud::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 58%,#0006 100%)}
+#tag{will-change:transform}#tag em{transform-origin:0 0}
 
 /* replay tools, line-up card, training */
 #reptools{position:absolute;right:1.1em;bottom:1.1em;display:none;gap:.5em}#reptools.on{display:flex}
