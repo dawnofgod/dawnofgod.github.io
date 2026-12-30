@@ -211,3 +211,7 @@ tr.me td{background:#ffb81c2b;color:var(--acc)}
 .corner{gap:.4em}.corner .btn{font-size:.9em;padding-left:.62em;padding-right:.62em;white-space:nowrap}
 .card i{position:absolute;left:.4em;top:.4em;width:1.5em;height:1.5em;border-radius:.3em;background:#ffd21f;color:#15181c;display:grid;place-items:center;font:800 1.1em/1 'Khand',sans-serif;z-index:1}.card.cap{box-shadow:inset 0 0 0 .14em var(--acc)}
 .kitact{right:27em;flex-wrap:wrap}
+
+/* promo film */
+.hub .brand{align-items:center;gap:1.1em}.filmb{display:flex;align-items:center;gap:.5em;min-height:2.6em;padding:.2em 1em .2em .3em;border-radius:2em;background:var(--glass);color:var(--ink);font-weight:700;white-space:nowrap}.filmb i{width:2.1em;height:2.1em;border-radius:50%;background:var(--acc);display:grid;place-items:center}.filmb svg{width:1em;height:1em;fill:var(--on);margin-left:.15em}
+#film{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center}#film video,#film iframe{width:100%;height:100%;border:0;object-fit:contain}#film .btn{position:absolute;top:max(.8em,env(safe-area-inset-top));right:max(.8em,env(safe-area-inset-right));background:#0f231ee0;color:#fff}#film p{position:absolute;top:1.2em;left:1.2em;right:7em;margin:0;color:#fff;font-weight:600;pointer-events:none}

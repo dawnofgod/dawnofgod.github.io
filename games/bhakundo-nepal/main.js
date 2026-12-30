@@ -233,6 +233,6 @@ function pauseGame(){if(game.mode!=='match'||game.paused)return;game.paused=true
 /* one animation frame: input, players, ball, camera, picture, always in that order */
 let last=null;
 function frame(t){requestAnimationFrame(frame);if(last===null){last=t;return}const ms=t-last;last=t;let dt=Math.min(ms/1000,FEEL.MAX_DT);for(const f of[60,120,90])if(Math.abs(dt-1/f)<.0012){dt=1/f;break} // remove timer noise
-  game.time+=dt;Snd.theme(S.sound&&S.music&&!document.hidden&&!Snd.an&&(game.mode==='menu'||game.mode==='match'&&game.paused));if(game.mode==='load')return;FX.calm=game.mode==='match'&&!game.rep&&game.view==='play';
+  game.time+=dt;Snd.theme(S.sound&&S.music&&!document.hidden&&!Snd.an&&!Film.on&&(game.mode==='menu'||game.mode==='match'&&game.paused));if(game.mode==='load'||Film.on)return;FX.calm=game.mode==='match'&&!game.rep&&game.view==='play';
   if(world.g&&game.time-(game.glAt||0)>4&&!(game.mode==='match'&&!game.paused&&!game.rep&&game.match?.phase==='play')){game.glAt=game.time;checkGL()}
   if(game.mode==='match'&&game.match)matchFrame(dt);else if(game.mode==='lift')Lift.frame(dt);else if(world.g)menuCam(dt);FX.t.value=game.time;FX.post(R3,scene,cam,world.sky?club(world.key.split('#')[0]).sky:'day',dt);if(game.mode==='lift')Lift.after();Saver.frame();perf(ms)}
